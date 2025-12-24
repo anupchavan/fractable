@@ -17,12 +17,12 @@ const confirmCloseDialog = document.getElementById("confirm-close-dialog");
 const loadTime = new Date();
 
 const segmentDates = {
-	"1-2": { start: new Date('2025-07-28'), end: new Date('2025-09-01') },
-	"1-4": { start: new Date('2025-07-28'), end: new Date('2025-10-13') },
-	"1-6": { start: new Date('2025-07-28'), end: new Date('2025-11-18') },
-	"3-4": { start: new Date('2025-09-02'), end: new Date('2025-10-13') },
-	"3-6": { start: new Date('2025-09-02'), end: new Date('2025-11-18') },
-	"5-6": { start: new Date('2025-10-14'), end: new Date('2025-11-18') },
+	"1-2": { start: new Date('2026-01-05'), end: new Date('2026-02-09') },
+	"1-4": { start: new Date('2026-01-05'), end: new Date('2026-02-25') },
+	"1-6": { start: new Date('2026-01-05'), end: new Date('2026-04-27') },
+	"3-4": { start: new Date('2026-02-10'), end: new Date('2026-03-20') },
+	"3-6": { start: new Date('2026-02-09'), end: new Date('2026-04-27') },
+	"5-6": { start: new Date('2026-03-23'), end: new Date('2026-04-27') },
 };
 
 var slotData = [
