@@ -172,6 +172,15 @@ function makeCourse(partial = {}) {
 
 const selectedCourse = () => state.courses.find(c => c.id === state.selectedId) || null;
 
+function selectCourse(id) {
+	state.selectedId = id;
+	if (id && state.detailsCollapsed && typeof window.setDetailsCollapsed === "function") {
+		window.setDetailsCollapsed(false);
+	}
+	save();
+	renderAll();
+}
+
 /* ---------- schedule helpers ---------- */
 
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -272,9 +281,7 @@ function addCourseFromCatalog(entry) {
 		color: DEFAULT_SLOT_COLOR[slotCandidate] || "cyan"
 	});
 	state.courses.push(course);
-	state.selectedId = course.id;
-	save();
-	renderAll();
+	selectCourse(course.id);
 }
 
 function renderCourseList() {
@@ -293,8 +300,7 @@ function renderCourseList() {
 		row.append(el("span", "name", courseTitle(c)));
 		row.append(el("span", "slot-tag", c.slot));
 		row.addEventListener("click", () => {
-			state.selectedId = c.id === state.selectedId ? null : c.id;
-			save(); renderAll();
+			selectCourse(c.id === state.selectedId ? null : c.id);
 		});
 		list.append(row);
 	}
@@ -442,6 +448,11 @@ function renderBlock(day, first, last, placements) {
 		const c = entries[0].p.course;
 		cell.classList.add("occupied", `chip-${c.color}`);
 		if (c.id === state.selectedId) cell.classList.add("selected");
+		cell.addEventListener("click", e => {
+			if (e.target === cell || e.target.classList.contains("slot-letter")) {
+				selectCourse(c.id);
+			}
+		});
 	}
 
 	for (const { p, conflict } of entries) {
@@ -454,9 +465,9 @@ function renderBlock(day, first, last, placements) {
 		chip.title = `${courseTitle(c)}\n${DAY_SHORT[day]} ${p.start}–${p.end}`
 			+ (c.location ? `\n${c.location}` : "")
 			+ (conflict ? "\n⚠ Overlaps another course" : "");
-		chip.addEventListener("click", () => {
-			state.selectedId = c.id;
-			save(); renderAll();
+		chip.addEventListener("click", e => {
+			e.stopPropagation();
+			selectCourse(c.id);
 		});
 		cell.append(chip);
 	}
@@ -487,8 +498,7 @@ function renderAgenda() {
 			const meta = [c.code && c.name ? c.code : "", c.location].filter(Boolean).join(" · ");
 			if (meta) item.append(el("span", "a-meta", meta));
 			item.addEventListener("click", () => {
-				state.selectedId = c.id;
-				save(); renderAll();
+				selectCourse(c.id);
 			});
 			block.append(item);
 		}
@@ -679,8 +689,7 @@ document.addEventListener("keydown", e => {
 		const next = e.key === "ArrowDown"
 			? Math.min(idx + 1, list.length - 1)
 			: Math.max(idx <= 0 ? 0 : idx - 1, 0);
-		state.selectedId = list[next].id;
-		save(); renderAll();
+		selectCourse(list[next].id);
 		return;
 	}
 	if (e.key === "Enter" && state.selectedId && !onControl) {
@@ -1164,9 +1173,7 @@ function setupShell() {
 			const slot = SLOT_ORDER.find(s => !used.has(s)) || "a";
 			const course = makeCourse({ slot, code });
 			state.courses.push(course);
-			state.selectedId = course.id;
-			save();
-			renderAll();
+			selectCourse(course.id);
 		}
 
 		$("add-course-dialog").close();
