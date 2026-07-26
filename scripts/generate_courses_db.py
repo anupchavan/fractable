@@ -16,8 +16,8 @@ OUTPUT_FILE = "data/courses_db.js"
 def clean_location(loc):
     if not loc:
         return ""
-    # Strip room capacity strings like '-Capacity:70' or ' Capacity:120'
-    return re.sub(r"[\-\s]*Capacity:?\s*\d+.*", "", loc, flags=re.IGNORECASE).strip()
+    # Strip room capacity strings like '-Capacity:120', ' (Capacity - 70)', etc.
+    return re.sub(r"[\-\s\(\)]*Capacity.*", "", loc, flags=re.IGNORECASE).strip()
 
 
 def extract_slot(slot_code):

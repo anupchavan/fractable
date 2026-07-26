@@ -1404,7 +1404,7 @@ window.COURSE_CATALOG = {
     "code": "CP5020",
     "name": "Introduction to Critical Minerals",
     "instructors": "Dr. Haripriya Narasimhan",
-    "location": "CHE-118 Class Room 118-Capacity-84",
+    "location": "CHE-118 Class Room 118",
     "slot": "e",
     "segment": "1-2"
   },
@@ -1684,7 +1684,7 @@ window.COURSE_CATALOG = {
     "code": "CS2233",
     "name": "Data Structures",
     "instructors": "Dr. Manaswi Paraashar",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "s",
     "segment": "1-6"
   },
@@ -1716,7 +1716,7 @@ window.COURSE_CATALOG = {
     "code": "CS3423",
     "name": "Compilers-II",
     "instructors": "Dr. Upadrasta Ramakrishna, Dr. Ashish Mishra",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "b",
     "segment": "1-6"
   },
@@ -1764,7 +1764,7 @@ window.COURSE_CATALOG = {
     "code": "CS5013",
     "name": "GPU Programming",
     "instructors": "Dr. Jyothi Vedurada",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "c",
     "segment": "1-6"
   },
@@ -1772,7 +1772,7 @@ window.COURSE_CATALOG = {
     "code": "CS5040",
     "name": "Linear Optimization",
     "instructors": "Dr. Sobhan Babu Chintapalli",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "a",
     "segment": "1-6"
   },
@@ -1780,7 +1780,7 @@ window.COURSE_CATALOG = {
     "code": "CS5060",
     "name": "Advanced Computer Networks",
     "instructors": "Dr. Antony Franklin",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "p",
     "segment": "1-6"
   },
@@ -1788,7 +1788,7 @@ window.COURSE_CATALOG = {
     "code": "CS5100",
     "name": "Quantum Computing",
     "instructors": "Dr. Panduranga Rao M V",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "r",
     "segment": "1-6"
   },
@@ -1796,7 +1796,7 @@ window.COURSE_CATALOG = {
     "code": "CS5103",
     "name": "Practical Malware Analysis",
     "instructors": "Dr. Saurabh Kumar",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "r",
     "segment": "1-6"
   },
@@ -1804,7 +1804,7 @@ window.COURSE_CATALOG = {
     "code": "CS5280",
     "name": "Concurrency Control in Transactional Systems",
     "instructors": "Dr. Sathya Peri",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "f",
     "segment": "1-6"
   },
@@ -1812,7 +1812,7 @@ window.COURSE_CATALOG = {
     "code": "CS5363",
     "name": "Advanced Computer Architecture",
     "instructors": "Dr. Shirshendu Das",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "s",
     "segment": "1-6"
   },
@@ -1828,7 +1828,7 @@ window.COURSE_CATALOG = {
     "code": "CS5590",
     "name": "Foundations of Machine Learning",
     "instructors": "Dr. Sandipan Dandapat, Dr. Srijith P K",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "r",
     "segment": "1-6"
   },
@@ -1836,7 +1836,7 @@ window.COURSE_CATALOG = {
     "code": "CS5600",
     "name": "Data Mining",
     "instructors": "Dr. Manish Singh",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "f",
     "segment": "1-6"
   },
@@ -1844,7 +1844,7 @@ window.COURSE_CATALOG = {
     "code": "CS5610",
     "name": "Computational Number Theory & Algebra",
     "instructors": "Dr. N R Aravind",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "e",
     "segment": "1-6"
   },
@@ -1852,7 +1852,7 @@ window.COURSE_CATALOG = {
     "code": "CS5653",
     "name": "Secure Software Engineering",
     "instructors": "Dr. Bheemarjuna Reddy Tamma",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "d",
     "segment": "1-6"
   },
@@ -1868,7 +1868,7 @@ window.COURSE_CATALOG = {
     "code": "CS5673",
     "name": "Programming and Theorem Proving using Lean",
     "instructors": "Dr. Subrahmanyam Kalyanasundaram, Dr. Ashish Mishra",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "q",
     "segment": "1-6"
   },
@@ -1876,7 +1876,7 @@ window.COURSE_CATALOG = {
     "code": "CS5903",
     "name": "Distributed AI Training in a large-scale GPU cluster",
     "instructors": "Dr. Praveen Aravind Babu Tammana",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "s",
     "segment": "1-6"
   },
@@ -1916,7 +1916,7 @@ window.COURSE_CATALOG = {
     "code": "CS6113",
     "name": "Representation Learning",
     "instructors": "Dr. Krishna Mohan C",
-    "location": "CSE-LH-03 (Capacity - 70)",
+    "location": "CSE-LH-03",
     "slot": "p",
     "segment": "1-6"
   },
@@ -1924,7 +1924,7 @@ window.COURSE_CATALOG = {
     "code": "CS6123",
     "name": "Systems for Machine Learning",
     "instructors": "Dr. Abhijit Das",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "q",
     "segment": "1-6"
   },
@@ -1940,7 +1940,7 @@ window.COURSE_CATALOG = {
     "code": "CS6340",
     "name": "Topics in Quantum Computing",
     "instructors": "Dr. Nitin Saurabh",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "p",
     "segment": "1-6"
   },
@@ -1964,7 +1964,7 @@ window.COURSE_CATALOG = {
     "code": "CS6803",
     "name": "Topics in Natural Language Processing",
     "instructors": "Dr. Maunendra Sankar Desarkar",
-    "location": "CSE-LH-01 (Capacity - 70)",
+    "location": "CSE-LH-01",
     "slot": "a",
     "segment": "1-6"
   },
@@ -1972,7 +1972,7 @@ window.COURSE_CATALOG = {
     "code": "CS6843",
     "name": "Compilers for Machine Learning",
     "instructors": "Dr. Upadrasta Ramakrishna",
-    "location": "CSE-LH-02 (Capacity - 70)",
+    "location": "CSE-LH-02",
     "slot": "d",
     "segment": "1-6"
   },
@@ -3524,7 +3524,7 @@ window.COURSE_CATALOG = {
     "code": "EP2041",
     "name": "Physics Lab EP-2",
     "instructors": "Dr. Nithyanandan Kanagaraj",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an2",
     "segment": "1-6"
   },
@@ -3668,7 +3668,7 @@ window.COURSE_CATALOG = {
     "code": "EP5201",
     "name": "Core-EP Lab-5",
     "instructors": "Dr. Mayukh Pahari, Dr. Jyoti Ranjan Mohanty",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "fn3",
     "segment": "1-6"
   },
@@ -3780,7 +3780,7 @@ window.COURSE_CATALOG = {
     "code": "EV5199",
     "name": "Vehicle Dynamics and Modelling",
     "instructors": "Dr. Prabhat Kumar",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "id1171",
     "segment": "1-6"
   },
@@ -3964,7 +3964,7 @@ window.COURSE_CATALOG = {
     "code": "IC2011",
     "name": "Industrial Chemistry Lab-I",
     "instructors": "Dr. Surendra Kumar Martha, Dr. Ashish Kulkarni",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an1",
     "segment": "1-6"
   },
@@ -4004,7 +4004,7 @@ window.COURSE_CATALOG = {
     "code": "IC3011",
     "name": "Industrial Chemical Methods Lab",
     "instructors": "Dr. M Annadhasan",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an3",
     "segment": "1-6"
   },
@@ -4012,7 +4012,7 @@ window.COURSE_CATALOG = {
     "code": "IC3013",
     "name": "Numerical and Computational Chemistry",
     "instructors": "Dr. Debasish Koner, Dr. Arup Mahata",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "fn2",
     "segment": "1-6"
   },
@@ -4028,7 +4028,7 @@ window.COURSE_CATALOG = {
     "code": "IC3023",
     "name": "Machine Learning in Chemistry",
     "instructors": "Dr. Debasish Koner",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "fn5",
     "segment": "1-6"
   },
@@ -4052,7 +4052,7 @@ window.COURSE_CATALOG = {
     "code": "IC4011",
     "name": "Techniques in Industrial Chemistry Lab",
     "instructors": "Dr. Krishna Gavvala, Dr. Tarali Devi",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an2",
     "segment": "1-4"
   },
@@ -4060,7 +4060,7 @@ window.COURSE_CATALOG = {
     "code": "IC4016",
     "name": "Industry Lecture Series",
     "instructors": "Dr. Venkata Rao Kotagiri, Prof. C Malla Reddy",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an3",
     "segment": "1-6"
   },
@@ -4132,7 +4132,7 @@ window.COURSE_CATALOG = {
     "code": "ID1171",
     "name": "Fabrication Lab - I",
     "instructors": "Dr. Anirban Naskar",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "id1171",
     "segment": "1-6"
   },
@@ -4284,7 +4284,7 @@ window.COURSE_CATALOG = {
     "code": "LA4130",
     "name": "Ancient and Medieval Plitical Philosohpy and the Questions of",
     "instructors": "Dr. Indira Jalli",
-    "location": "LA-003 (Capacity -80)",
+    "location": "LA-003",
     "slot": "",
     "segment": "1-6"
   },
@@ -4292,7 +4292,7 @@ window.COURSE_CATALOG = {
     "code": "LA5010",
     "name": "Macroeconomics",
     "instructors": "Dr. Prabheesh K P",
-    "location": "LHC-02 (Capacity-72)",
+    "location": "LHC-02",
     "slot": "p",
     "segment": "1-6"
   },
@@ -4308,7 +4308,7 @@ window.COURSE_CATALOG = {
     "code": "LA5030",
     "name": "Basic Econometrics and Forecasting",
     "instructors": "Dr. Badri Narayan Rath",
-    "location": "LA-003 (Capacity -80)",
+    "location": "LA-003",
     "slot": "q",
     "segment": "1-6"
   },
@@ -4364,7 +4364,7 @@ window.COURSE_CATALOG = {
     "code": "LA5190",
     "name": "Development Economics",
     "instructors": "Dr. Gaurav Dhamija",
-    "location": "LA-005 (Capacity - 75)",
+    "location": "LA-005",
     "slot": "la5190",
     "segment": "1-6"
   },
@@ -4388,7 +4388,7 @@ window.COURSE_CATALOG = {
     "code": "LA6090",
     "name": "Contemporary India",
     "instructors": "Dr. Aalok Dinkar Khandekar",
-    "location": "LA-003 (Capacity -80)",
+    "location": "LA-003",
     "slot": "la6090",
     "segment": "1-6"
   },
@@ -4404,7 +4404,7 @@ window.COURSE_CATALOG = {
     "code": "LA6143",
     "name": "Quantitative Research Methods for Behavioural Sciences",
     "instructors": "Dr. Neeraj . Kumar",
-    "location": "LA-005 (Capacity - 75)",
+    "location": "LA-005",
     "slot": "p",
     "segment": "1-6"
   },
@@ -4412,7 +4412,7 @@ window.COURSE_CATALOG = {
     "code": "LA6270",
     "name": "Chronic Disease Management",
     "instructors": "Dr. Mahati Chittem",
-    "location": "LA-005 (Capacity - 75)",
+    "location": "LA-005",
     "slot": "fn3",
     "segment": "1-6"
   },
@@ -4420,7 +4420,7 @@ window.COURSE_CATALOG = {
     "code": "LA6510",
     "name": "Development Theory and Practice",
     "instructors": "Dr. Amrita Datta",
-    "location": "LA-005 (Capacity - 75)",
+    "location": "LA-005",
     "slot": "s",
     "segment": "1-6"
   },
@@ -4428,7 +4428,7 @@ window.COURSE_CATALOG = {
     "code": "LA6150",
     "name": "Relational Influences on Health",
     "instructors": "Dr. Mahati Chittem",
-    "location": "LA-005 (Capacity - 75)",
+    "location": "LA-005",
     "slot": "wednesday 12-1.30, friday 12-1.30",
     "segment": "1-6"
   },
@@ -4436,7 +4436,7 @@ window.COURSE_CATALOG = {
     "code": "LA6540",
     "name": "Health Economics and Policy",
     "instructors": "Dr. Gaurav Dhamija",
-    "location": "LA-003 (Capacity -80)",
+    "location": "LA-003",
     "slot": "la6540",
     "segment": "1-6"
   },
@@ -4460,7 +4460,7 @@ window.COURSE_CATALOG = {
     "code": "LA6610",
     "name": "Labour and Development",
     "instructors": "Dr. Aardra Surendran",
-    "location": "MAE-LH-8-Capacity-40",
+    "location": "MAE-LH-8",
     "slot": "la6610",
     "segment": "1-6"
   },
@@ -4476,7 +4476,7 @@ window.COURSE_CATALOG = {
     "code": "LA6770",
     "name": "Feminisms in India",
     "instructors": "Dr. Anandita Pan",
-    "location": "CHE-114-Capacity-36",
+    "location": "CHE-114",
     "slot": "la6770",
     "segment": "1-6"
   },
@@ -4516,7 +4516,7 @@ window.COURSE_CATALOG = {
     "code": "MA1000",
     "name": "Math Foundation",
     "instructors": "Dr. Mrinmoy Datta",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "q",
     "segment": "1-6"
   },
@@ -4596,7 +4596,7 @@ window.COURSE_CATALOG = {
     "code": "MA3010",
     "name": "Real Analysis",
     "instructors": "Dr. Tanmoy Paul",
-    "location": "MA-02 (Capacity -56)",
+    "location": "MA-02",
     "slot": "b",
     "segment": "1-6"
   },
@@ -4612,7 +4612,7 @@ window.COURSE_CATALOG = {
     "code": "MA3070",
     "name": "Algebra I - Groups and Rings",
     "instructors": "Dr. Pradipto Banerjee",
-    "location": "MA-02 (Capacity -56)",
+    "location": "MA-02",
     "slot": "d",
     "segment": "1-6"
   },
@@ -4620,7 +4620,7 @@ window.COURSE_CATALOG = {
     "code": "MA4010",
     "name": "Real Analysis",
     "instructors": "Dr. Sukumar D",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "c",
     "segment": "1-6"
   },
@@ -4628,7 +4628,7 @@ window.COURSE_CATALOG = {
     "code": "MA4020",
     "name": "Linear Algebra",
     "instructors": "Dr. Deepak Kumar Pradhan",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "p",
     "segment": "1-6"
   },
@@ -4636,7 +4636,7 @@ window.COURSE_CATALOG = {
     "code": "MA4040",
     "name": "Probability Theory",
     "instructors": "Dr. Arunabha Majumdar",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "s",
     "segment": "1-6"
   },
@@ -4644,7 +4644,7 @@ window.COURSE_CATALOG = {
     "code": "MA4050",
     "name": "Finite frame theory",
     "instructors": "Dr. M Rajesh Kannan",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "e",
     "segment": "1-6"
   },
@@ -4652,7 +4652,7 @@ window.COURSE_CATALOG = {
     "code": "MA4060",
     "name": "Complex Analysis",
     "instructors": "Dr. Venkata Ganapathi Narasimha Kumar Ch",
-    "location": "MA-02 (Capacity -56)",
+    "location": "MA-02",
     "slot": "c",
     "segment": "1-6"
   },
@@ -4660,7 +4660,7 @@ window.COURSE_CATALOG = {
     "code": "MA4070",
     "name": "Algebra I - Groups and Rings",
     "instructors": "",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "a",
     "segment": "1-6"
   },
@@ -4668,7 +4668,7 @@ window.COURSE_CATALOG = {
     "code": "MA4520",
     "name": "Positive Definite Matrices",
     "instructors": "Dr. Ramesh G",
-    "location": "MA-114 (Capacity -30)",
+    "location": "MA-114",
     "slot": "b",
     "segment": "1-6"
   },
@@ -4684,7 +4684,7 @@ window.COURSE_CATALOG = {
     "code": "MA5010",
     "name": "Combinatorics and Graph theory",
     "instructors": "Dr. M Rajesh Kannan",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "b",
     "segment": "1-6"
   },
@@ -4692,7 +4692,7 @@ window.COURSE_CATALOG = {
     "code": "MA5020",
     "name": "Functional Analysis",
     "instructors": "Dr. Venku Naidu Dogga",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "d",
     "segment": "1-6"
   },
@@ -4700,7 +4700,7 @@ window.COURSE_CATALOG = {
     "code": "MA5030",
     "name": "Partial Differential Equations",
     "instructors": "Dr. Jyotirmoy Rana",
-    "location": "MA-01 (Capacity -56)",
+    "location": "MA-01",
     "slot": "r",
     "segment": "1-6"
   },
@@ -4708,7 +4708,7 @@ window.COURSE_CATALOG = {
     "code": "MA5050",
     "name": "Mathematical Methods",
     "instructors": "Dr. Bhakti Bhusan Manna",
-    "location": "MA-114 (Capacity -30)",
+    "location": "MA-114",
     "slot": "s",
     "segment": "1-6"
   },
@@ -4732,7 +4732,7 @@ window.COURSE_CATALOG = {
     "code": "MA5143",
     "name": "Predictive Modelling",
     "instructors": "Dr. Sayantee Jana",
-    "location": "MA-02 (Capacity -56)",
+    "location": "MA-02",
     "slot": "q",
     "segment": "1-6"
   },
@@ -4748,7 +4748,7 @@ window.COURSE_CATALOG = {
     "code": "MA5570",
     "name": "Commutative Algebra",
     "instructors": "Dr. Neeraj . Kumar",
-    "location": "MA-114 (Capacity -30)",
+    "location": "MA-114",
     "slot": "e",
     "segment": "1-6"
   },
@@ -4756,7 +4756,7 @@ window.COURSE_CATALOG = {
     "code": "MA6040",
     "name": "Fuzzy Logic Connectives And Application",
     "instructors": "Dr. Balasubramaniam Jayaram",
-    "location": "MA-02 (Capacity -56)",
+    "location": "MA-02",
     "slot": "p",
     "segment": "1-6"
   },
@@ -4764,7 +4764,7 @@ window.COURSE_CATALOG = {
     "code": "MA7143",
     "name": "Topics in Statistics",
     "instructors": "Dr. Sameen Naqvi",
-    "location": "MA-114 (Capacity -30)",
+    "location": "MA-114",
     "slot": "p",
     "segment": "1-6"
   },
@@ -4844,7 +4844,7 @@ window.COURSE_CATALOG = {
     "code": "ME2431",
     "name": "Fluid Mechanics Lab",
     "instructors": "Dr. Neetu Tiwari",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an3",
     "segment": "4-6"
   },
@@ -4948,7 +4948,7 @@ window.COURSE_CATALOG = {
     "code": "ME3465",
     "name": "Manufacturing Lab",
     "instructors": "Prof. Suryakumar S",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "fn2",
     "segment": "1-3"
   },
@@ -4956,7 +4956,7 @@ window.COURSE_CATALOG = {
     "code": "ME4325",
     "name": "Project-2",
     "instructors": "",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "id1171",
     "segment": "1-6"
   },
@@ -4964,7 +4964,7 @@ window.COURSE_CATALOG = {
     "code": "ME4435",
     "name": "Dynamics Lab",
     "instructors": "Dr. Kuchibhatla Sai Aditya Raman",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an3",
     "segment": "4-6"
   },
@@ -4972,7 +4972,7 @@ window.COURSE_CATALOG = {
     "code": "ME4445",
     "name": "Heat Transfer Lab",
     "instructors": "Dr. Ankush Kumar Jaiswal",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "fn2",
     "segment": "4-6"
   },
@@ -4988,7 +4988,7 @@ window.COURSE_CATALOG = {
     "code": "ME5011",
     "name": "Data Acquisition and Control Lab",
     "instructors": "Dr. R.Prasanth Kumar",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an2",
     "segment": "4-6"
   },
@@ -5004,7 +5004,7 @@ window.COURSE_CATALOG = {
     "code": "ME5051",
     "name": "Sensors and Actuators",
     "instructors": "Dr. Allaka Himabindu",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an5",
     "segment": "1-3"
   },
@@ -5012,7 +5012,7 @@ window.COURSE_CATALOG = {
     "code": "ME5061",
     "name": "Robotics and Automation Lab",
     "instructors": "Dr. R.Prasanth Kumar",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an5",
     "segment": "4-6"
   },
@@ -5260,7 +5260,7 @@ window.COURSE_CATALOG = {
     "code": "ME6145",
     "name": "M.tech (3-year) Thesis (sem-3)-6",
     "instructors": "",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "la6090",
     "segment": "1-6"
   },
@@ -5404,7 +5404,7 @@ window.COURSE_CATALOG = {
     "code": "MP5001",
     "name": "MSc Physics Lab",
     "instructors": "Dr. Suryanarayana Jammalamadaka",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "an1",
     "segment": "1-6"
   },
@@ -5524,7 +5524,7 @@ window.COURSE_CATALOG = {
     "code": "MS2031",
     "name": "Microstructure and Properties Lab",
     "instructors": "Dr. Suhash Ranjan Dey, Dr. Suresh Perumal",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "wednesday-14:30-17:30",
     "segment": "1-6"
   },
@@ -5596,7 +5596,7 @@ window.COURSE_CATALOG = {
     "code": "MS3041",
     "name": "Mechanical Behavior, Deformation Processing and Heat Treatment",
     "instructors": "Dr. Rajesh Korla, Dr. Pinaki Prasad Bhattacharjee, Dr. Ashok K",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "wednesday-14:30-17:30",
     "segment": "1-6"
   },
@@ -5956,7 +5956,7 @@ window.COURSE_CATALOG = {
     "code": "PH5140",
     "name": "Electronics",
     "instructors": "Dr. Mahesh Peddigari",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "ph5140",
     "segment": "1-6"
   },
@@ -5988,7 +5988,7 @@ window.COURSE_CATALOG = {
     "code": "PH5311",
     "name": "Physics Lab (MSc2)",
     "instructors": "Dr. Vandana Sharma",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "ph5311",
     "segment": "1-6"
   },
@@ -6172,7 +6172,7 @@ window.COURSE_CATALOG = {
     "code": "SD5011",
     "name": "Semiconductor Materials Characterization Lab",
     "instructors": "Dr. Suresh Perumal",
-    "location": "LHC-04-Capacity:",
+    "location": "LHC-04",
     "slot": "wednesday-14:30-17:30",
     "segment": "1-4"
   },
