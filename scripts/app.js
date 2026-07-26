@@ -269,6 +269,13 @@ function visibleCourses() {
 }
 
 function addCourseFromCatalog(entry) {
+	if (!entry || !entry.code) return;
+	const cleanCode = entry.code.trim().toUpperCase();
+	const existing = state.courses.find(c => (c.code || "").trim().toUpperCase() === cleanCode);
+	if (existing) {
+		selectCourse(existing.id);
+		return;
+	}
 	const used = new Set(state.courses.map(c => c.slot));
 	const slotCandidate = (entry.slot && SLOT_TIMES[entry.slot]) ? entry.slot : (SLOT_ORDER.find(s => !used.has(s)) || "a");
 	const course = makeCourse({
@@ -1127,13 +1134,28 @@ function setupShell() {
 	const updateModalPreview = () => {
 		const code = $("modal-course-code").value.trim().toUpperCase();
 		const preview = $("modal-course-preview");
+		const submitBtn = $("add-course-submit");
 		preview.replaceChildren();
+
 		if (!code) {
 			const hint = el("span", "", "Start typing a course code to search the catalog...");
 			hint.style.opacity = "0.6";
 			preview.append(hint);
+			if (submitBtn) submitBtn.disabled = true;
 			return;
 		}
+
+		const dup = state.courses.find(c => (c.code || "").trim().toUpperCase() === code);
+		if (dup) {
+			const tag = el("div", "");
+			tag.style.color = "var(--text-danger, #e74c3c)";
+			tag.innerHTML = `<strong>⚠ ${code} is already in your timetable</strong><br><span style="opacity:0.85; font-size:12px;">"${courseTitle(dup)}" (Slot ${dup.slot.toUpperCase()}) is already added.</span>`;
+			preview.append(tag);
+			if (submitBtn) submitBtn.disabled = true;
+			return;
+		}
+
+		if (submitBtn) submitBtn.disabled = false;
 
 		const entry = window.COURSE_CATALOG ? window.COURSE_CATALOG[code] : null;
 		if (entry) {
@@ -1164,6 +1186,13 @@ function setupShell() {
 		e.preventDefault();
 		const code = $("modal-course-code").value.trim().toUpperCase();
 		if (!code) return;
+
+		const dup = state.courses.find(c => (c.code || "").trim().toUpperCase() === code);
+		if (dup) {
+			selectCourse(dup.id);
+			$("add-course-dialog").close();
+			return;
+		}
 
 		const entry = window.COURSE_CATALOG ? window.COURSE_CATALOG[code] : null;
 		if (entry) {
