@@ -467,8 +467,13 @@ function renderBlock(day, first, last, placements) {
 		const chip = el("button", `tt-chip chip-${c.color}`);
 		if (c.id === state.selectedId) chip.classList.add("selected");
 		if (conflict) chip.classList.add("conflict");
-		chip.append(el("span", "code", c.code || courseTitle(c)));
-		if (c.name && c.code) chip.append(el("span", "cname", c.name));
+		if (c.name) {
+			chip.append(el("span", "cname", c.name));
+		} else {
+			chip.append(el("span", "cname", c.code || "Untitled"));
+		}
+		if (c.location) chip.append(el("span", "cloc", c.location));
+		if (c.name && c.code) chip.append(el("span", "code", c.code));
 		chip.title = `${courseTitle(c)}\n${DAY_SHORT[day]} ${p.start}–${p.end}`
 			+ (c.location ? `\n${c.location}` : "")
 			+ (conflict ? "\n⚠ Overlaps another course" : "");
