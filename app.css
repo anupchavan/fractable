@@ -961,6 +961,38 @@ dialog .dlg-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 	dialog { width: min(300px, calc(100vw - 32px)); }
 }
 
+/* ---- Custom wrapped catalog autocomplete dropdown ------------------------ */
+.catalog-dropdown {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	max-height: 220px;
+	overflow-y: auto;
+	background: var(--f-ui-2);
+	border: 1px solid var(--f-stroke-soft);
+	border-radius: 6px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+	z-index: 1000;
+	margin-top: 4px;
+}
+
+.catalog-item {
+	padding: 8px 10px;
+	font-size: 12px;
+	line-height: 1.4;
+	cursor: pointer;
+	border-bottom: 1px solid var(--f-stroke-soft);
+	white-space: normal !important;
+	word-break: break-word !important;
+	color: var(--f-tx);
+	text-align: left;
+}
+.catalog-item:last-child { border-bottom: none; }
+.catalog-item:hover, .catalog-item.selected { background: var(--f-ghost-hover); }
+.catalog-item .code-title { font-weight: 550; color: var(--f-tx); }
+.catalog-item .prof-name { font-size: 11px; opacity: 0.75; margin-top: 2px; color: var(--f-tx-2); word-break: break-word; }
+
 /* ---- Print ----------------------------------------------------------------- */
 @media print {
 	@page { margin: 0; }

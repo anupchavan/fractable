@@ -208,9 +208,9 @@
 			<div id="details-form" hidden>
 				<div class="prop-section">
 					<div class="prop-section-title">Course</div>
-					<div class="prop-row">
-						<input class="prop-input" id="f-code" type="text" list="course-catalog-list" placeholder="ID1063 (e.g. CS2233)" autocomplete="off">
-						<datalist id="course-catalog-list"></datalist>
+					<div class="prop-row" style="position: relative;">
+						<input class="prop-input" id="f-code" type="text" placeholder="ID1063 (e.g. CS2233)" autocomplete="off">
+						<div id="catalog-dropdown" class="catalog-dropdown" hidden></div>
 					</div>
 					<div class="prop-row">
 						<input class="prop-input" id="f-name" type="text" placeholder="Intro to Programming" autocomplete="off">
@@ -261,6 +261,29 @@
 			</div>
 		</aside>
 	</div>
+
+	<dialog id="add-course-dialog">
+		<div class="dlg-head">
+			<p class="panel-title">Add Course</p>
+			<span class="spacer"></span>
+			<button class="icon-btn" id="add-course-close" aria-label="Close">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
+		</div>
+		<form id="add-course-form" style="margin-top: 16px;">
+			<div class="prop-row" style="position: relative;">
+				<input class="prop-input" id="modal-course-code" type="text" placeholder="Enter course code (e.g. CS2233, AI2000)" autocomplete="off" autofocus>
+				<div id="modal-catalog-dropdown" class="catalog-dropdown" hidden></div>
+			</div>
+			<div id="modal-course-preview" style="margin-top: 12px; font-size: 13px; opacity: 0.9; min-height: 44px; line-height: 1.4; word-break: break-word; white-space: normal;">
+				<span style="opacity: 0.6;">Start typing a course code to search the catalog...</span>
+			</div>
+			<div class="dlg-buttons" style="margin-top: 16px;">
+				<button class="btn btn-secondary" id="add-course-cancel" type="button">Cancel</button>
+				<button class="btn btn-primary" id="add-course-submit" type="submit">Add to Timetable</button>
+			</div>
+		</form>
+	</dialog>
 
 	<dialog id="import-dialog">
 		<div class="dlg-head">
@@ -318,7 +341,7 @@
 	</dialog>
 
 	<script src="../data/courses_db.js?v=1"></script>
-	<script src="../scripts/app.js?v=21"></script>
+	<script src="../scripts/app.js?v=29"></script>
 </body>
 
 </html>

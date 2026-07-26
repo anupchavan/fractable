@@ -594,7 +594,7 @@ document.addEventListener("keydown", e => {
 	const target = e.target instanceof Element ? e.target : document.body;
 	const typing = !!target.closest("input, textarea, select"); // covers options inside open pickers
 	const onControl = !typing && !!target.closest("button, a, summary");
-	const dialogOpen = $("confirm-dialog").open || $("shortcuts-dialog").open || $("import-dialog").open;
+	const dialogOpen = $("confirm-dialog").open || $("shortcuts-dialog").open || $("import-dialog").open || $("add-course-dialog").open;
 	const mod = e.metaKey || e.ctrlKey;
 
 	if (mod && e.key === "/") {
@@ -1030,6 +1030,57 @@ function setupDetails() {
 		save(); renderAll();
 	});
 
+	renderCustomCatalogDropdown("f-code", "catalog-dropdown", cat => {
+		const input = $("f-code");
+		if (input) input.value = cat.code;
+		lookupAndFillCourseCode(cat.code);
+	});
+}
+
+function renderCustomCatalogDropdown(inputId, dropdownId, onSelect) {
+	const input = $(inputId);
+	const dropdown = $(dropdownId);
+	if (!input || !dropdown) return;
+
+	const update = () => {
+		if (!window.COURSE_CATALOG) return;
+		const q = input.value.trim().toLowerCase();
+		if (!q) {
+			dropdown.hidden = true;
+			return;
+		}
+		const matches = Object.values(window.COURSE_CATALOG).filter(cat => {
+			const haystack = [cat.code, cat.name, cat.instructors, cat.location, cat.slot].join(" ").toLowerCase();
+			return haystack.includes(q);
+		}).slice(0, 10);
+
+		if (matches.length === 0) {
+			dropdown.hidden = true;
+			return;
+		}
+
+		dropdown.replaceChildren();
+		for (const cat of matches) {
+			const item = el("div", "catalog-item");
+			item.innerHTML = `
+				<div class="code-title"><strong>${cat.code}</strong> — ${cat.name || 'Untitled'}</div>
+				${cat.instructors ? `<div class="prof-name">👤 ${cat.instructors}</div>` : ''}
+			`;
+			item.addEventListener("mousedown", e => {
+				e.preventDefault();
+				onSelect(cat);
+				dropdown.hidden = true;
+			});
+			dropdown.append(item);
+		}
+		dropdown.hidden = false;
+	};
+
+	input.addEventListener("input", update);
+	input.addEventListener("focus", update);
+	input.addEventListener("blur", () => {
+		setTimeout(() => { dropdown.hidden = true; }, 150);
+	});
 }
 
 /* ---------- shell wiring ---------- */
@@ -1048,15 +1099,77 @@ function setupShell() {
 	$("view-table").addEventListener("click", () => { state.view = "table"; save(); renderViews(); });
 	$("view-agenda").addEventListener("click", () => { state.view = "agenda"; save(); renderViews(); });
 
-	$("add-course").addEventListener("click", () => {
+	const openAddCourseModal = () => {
 		if (!$("find-row").hidden) $("find-close").click();
-		const used = new Set(state.courses.map(c => c.slot));
-		const slot = SLOT_ORDER.find(s => !used.has(s)) || "a";
-		const course = makeCourse({ slot });
-		state.courses.push(course);
-		state.selectedId = course.id;
-		save(); renderAll();
-		$("f-code").focus();
+		const dlg = $("add-course-dialog");
+		$("modal-course-code").value = "";
+		$("modal-course-preview").replaceChildren();
+		const hint = el("span", "", "Start typing a course code to search the catalog...");
+		hint.style.opacity = "0.6";
+		$("modal-course-preview").append(hint);
+		dlg.showModal();
+		$("modal-course-code").focus();
+	};
+
+	$("add-course").addEventListener("click", openAddCourseModal);
+	$("add-course-close").addEventListener("click", () => $("add-course-dialog").close());
+	$("add-course-cancel").addEventListener("click", () => $("add-course-dialog").close());
+
+	const updateModalPreview = () => {
+		const code = $("modal-course-code").value.trim().toUpperCase();
+		const preview = $("modal-course-preview");
+		preview.replaceChildren();
+		if (!code) {
+			const hint = el("span", "", "Start typing a course code to search the catalog...");
+			hint.style.opacity = "0.6";
+			preview.append(hint);
+			return;
+		}
+
+		const entry = window.COURSE_CATALOG ? window.COURSE_CATALOG[code] : null;
+		if (entry) {
+			const tag = el("div", "");
+			tag.style.color = "var(--text-success, #879a39)";
+			tag.style.wordBreak = "break-word";
+			tag.style.whiteSpace = "normal";
+			tag.innerHTML = `<strong>✓ ${entry.code}</strong> — ${entry.name || 'Untitled'}<br><span style="opacity:0.8; font-size:12px; display:inline-block; margin-top:2px;">Slot ${entry.slot ? entry.slot.toUpperCase() : 'N/A'} • ${entry.location || 'No location'} • ${entry.instructors || 'No instructor listed'}</span>`;
+			preview.append(tag);
+		} else {
+			const tag = el("div", "");
+			tag.style.opacity = "0.7";
+			tag.style.wordBreak = "break-word";
+			tag.style.whiteSpace = "normal";
+			tag.innerHTML = `<strong>+ ${code}</strong><br><span style="font-size:12px;">(Custom course code — details can be edited in the sidebar)</span>`;
+			preview.append(tag);
+		}
+	};
+
+	renderCustomCatalogDropdown("modal-course-code", "modal-catalog-dropdown", cat => {
+		$("modal-course-code").value = cat.code;
+		updateModalPreview();
+	});
+
+	$("modal-course-code").addEventListener("input", updateModalPreview);
+
+	$("add-course-form").addEventListener("submit", e => {
+		e.preventDefault();
+		const code = $("modal-course-code").value.trim().toUpperCase();
+		if (!code) return;
+
+		const entry = window.COURSE_CATALOG ? window.COURSE_CATALOG[code] : null;
+		if (entry) {
+			addCourseFromCatalog(entry);
+		} else {
+			const used = new Set(state.courses.map(c => c.slot));
+			const slot = SLOT_ORDER.find(s => !used.has(s)) || "a";
+			const course = makeCourse({ slot, code });
+			state.courses.push(course);
+			state.selectedId = course.id;
+			save();
+			renderAll();
+		}
+
+		$("add-course-dialog").close();
 	});
 
 	const openFind = () => {
