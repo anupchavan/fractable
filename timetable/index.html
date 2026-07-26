@@ -209,7 +209,8 @@
 				<div class="prop-section">
 					<div class="prop-section-title">Course</div>
 					<div class="prop-row">
-						<input class="prop-input" id="f-code" type="text" placeholder="ID1063" autocomplete="off">
+						<input class="prop-input" id="f-code" type="text" list="course-catalog-list" placeholder="ID1063 (e.g. CS2233)" autocomplete="off">
+						<datalist id="course-catalog-list"></datalist>
 					</div>
 					<div class="prop-row">
 						<input class="prop-input" id="f-name" type="text" placeholder="Intro to Programming" autocomplete="off">
@@ -316,7 +317,8 @@
 		</div>
 	</dialog>
 
-	<script src="../scripts/app.js?v=20"></script>
+	<script src="../data/courses_db.js?v=1"></script>
+	<script src="../scripts/app.js?v=21"></script>
 </body>
 
 </html>

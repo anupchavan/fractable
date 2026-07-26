@@ -259,17 +259,34 @@ function visibleCourses() {
 			.join(" ").toLowerCase().includes(q));
 }
 
+function addCourseFromCatalog(entry) {
+	const used = new Set(state.courses.map(c => c.slot));
+	const slotCandidate = (entry.slot && SLOT_TIMES[entry.slot]) ? entry.slot : (SLOT_ORDER.find(s => !used.has(s)) || "a");
+	const course = makeCourse({
+		code: entry.code,
+		name: entry.name || "",
+		instructors: entry.instructors || "",
+		location: entry.location || "",
+		slot: slotCandidate,
+		segment: (entry.segment && SEGMENTS.includes(entry.segment)) ? entry.segment : "1-6",
+		color: DEFAULT_SLOT_COLOR[slotCandidate] || "cyan"
+	});
+	state.courses.push(course);
+	state.selectedId = course.id;
+	save();
+	renderAll();
+}
+
 function renderCourseList() {
 	const list = $("course-list");
 	list.replaceChildren();
 	const courses = visibleCourses();
 
-	if (courses.length === 0) {
-		list.append(el("p", "course-empty", state.courses.length === 0
-			? "No courses yet — add one with +."
-			: "No matches."));
+	if (courses.length === 0 && !searchQuery.trim()) {
+		list.append(el("p", "course-empty", "No courses yet — add one with +."));
 		return;
 	}
+
 	for (const c of courses) {
 		const row = el("button", `course-row chip-${c.color}`);
 		if (c.id === state.selectedId) row.classList.add("selected");
@@ -280,6 +297,37 @@ function renderCourseList() {
 			save(); renderAll();
 		});
 		list.append(row);
+	}
+
+	const q = searchQuery.trim().toLowerCase();
+	if (q && window.COURSE_CATALOG) {
+		const existingCodes = new Set(state.courses.map(c => (c.code || "").toUpperCase()));
+		const catalogMatches = Object.values(window.COURSE_CATALOG).filter(entry => {
+			if (existingCodes.has(entry.code.toUpperCase())) return false;
+			const haystack = [entry.code, entry.name, entry.instructors, entry.location, entry.slot].join(" ").toLowerCase();
+			return haystack.includes(q);
+		}).slice(0, 10);
+
+		if (catalogMatches.length > 0) {
+			const hdr = el("div", "catalog-search-header", "Add from catalog:");
+			hdr.style.cssText = "font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.6; margin: 12px 4px 6px 4px;";
+			list.append(hdr);
+
+			for (const cat of catalogMatches) {
+				const row = el("button", "course-row catalog-row");
+				row.style.cssText = "border: 1px dashed var(--border, #ccc); opacity: 0.85;";
+				const titleSpan = el("span", "name", `${cat.code} — ${cat.name || 'Untitled'}`);
+				const slotSpan = el("span", "slot-tag", cat.slot ? `+ ${cat.slot.toUpperCase()}` : "+ Add");
+				row.append(titleSpan);
+				row.append(slotSpan);
+				row.addEventListener("click", () => {
+					addCourseFromCatalog(cat);
+				});
+				list.append(row);
+			}
+		} else if (courses.length === 0) {
+			list.append(el("p", "course-empty", "No matches found in timetable or course catalog."));
+		}
 	}
 }
 
@@ -879,7 +927,48 @@ function exportPNG(theme) {
 	});
 }
 
-/* ---------- field wiring ---------- */
+/* ---------- catalog auto-lookup & field wiring ---------- */
+
+function lookupAndFillCourseCode(code) {
+	if (!window.COURSE_CATALOG) return false;
+	const cleanCode = (code || "").trim().toUpperCase();
+	const entry = window.COURSE_CATALOG[cleanCode];
+	if (!entry) return false;
+
+	const c = selectedCourse();
+	if (!c) return false;
+
+	c.code = entry.code || cleanCode;
+	if (entry.name) c.name = entry.name;
+	if (entry.instructors !== undefined) c.instructors = entry.instructors;
+	if (entry.location !== undefined) c.location = entry.location;
+	if (entry.slot && SLOT_TIMES[entry.slot]) {
+		c.slot = entry.slot;
+		if (!c.colorCustom) c.color = DEFAULT_SLOT_COLOR[c.slot] || c.color;
+	}
+	if (entry.segment && SEGMENTS.includes(entry.segment)) {
+		c.segment = entry.segment;
+	}
+	c.dateModified = new Date().toISOString();
+	save();
+	renderDetails();
+	renderCourseList();
+	renderViews();
+	return true;
+}
+
+function fillCourseCatalogDatalist() {
+	const datalist = $("course-catalog-list");
+	if (!datalist || !window.COURSE_CATALOG) return;
+	datalist.replaceChildren();
+	for (const code in window.COURSE_CATALOG) {
+		const entry = window.COURSE_CATALOG[code];
+		const opt = document.createElement("option");
+		opt.value = entry.code;
+		opt.label = `${entry.code} — ${entry.name}${entry.instructors ? ' (' + entry.instructors + ')' : ''}`;
+		datalist.appendChild(opt);
+	}
+}
 
 function bindField(id, key) {
 	const input = $(id);
@@ -888,6 +977,11 @@ function bindField(id, key) {
 		if (!c || input.value.trim() === "") return; // model keeps the last present value
 		c[key] = input.value;
 		c.dateModified = new Date().toISOString();
+
+		if (key === "code") {
+			lookupAndFillCourseCode(input.value);
+		}
+
 		save();
 		renderCourseList();
 		renderViews();
@@ -895,12 +989,16 @@ function bindField(id, key) {
 	input.addEventListener("blur", () => {
 		const c = selectedCourse();
 		if (c && input.value.trim() === "") input.value = c[key];
+		if (key === "code") {
+			lookupAndFillCourseCode(input.value);
+		}
 	});
 }
 
 function setupDetails() {
 	fillSlotSelect();
 	fillSegmentSelect();
+	fillCourseCatalogDatalist();
 
 	bindField("f-code", "code");
 	bindField("f-name", "name");
