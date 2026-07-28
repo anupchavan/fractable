@@ -477,15 +477,56 @@ body.details-collapsed #details-island { display: flex; }
 	flex: 1;
 	min-width: 0;
 	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-start;
+	padding: 16px 20px 20px;
+	gap: 12px;
+}
+
+.canvas-header {
+	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 68px 20px 20px;
+	width: 100%;
+	z-index: 10;
+}
+
+.segment-filter-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--f-ui-2);
+	border: 1px solid var(--f-stroke);
+	border-radius: 20px;
+	padding: 4px 14px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.segment-filter-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--f-text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+}
+
+.segment-filter-select {
+	background: transparent;
+	border: none;
+	font-family: inherit;
+	font-weight: 500;
+	font-size: 13px;
+	color: var(--f-text);
+	cursor: pointer;
+	outline: none;
+	padding: 2px 4px;
 }
 
 .paper {
 	view-transition-name: paper;
 	width: 100%;
-	height: 100%;
+	flex: 1;
 	background: var(--f-bg);
 	border: 1px solid var(--f-stroke);
 	border-radius: 8px;

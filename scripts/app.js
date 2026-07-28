@@ -75,6 +75,23 @@ function segmentRange(seg) {
 	return { start: SEGMENT_BOUNDS[a].start, end: SEGMENT_BOUNDS[b].end };
 }
 
+function segmentOverlap(segA, segB) {
+	const [aStart, aEnd] = (segA || "1-6").split("-").map(Number);
+	const [bStart, bEnd] = (segB || "1-6").split("-").map(Number);
+	return (aStart || 1) <= (bEnd || 6) && (bStart || 1) <= (aEnd || 6);
+}
+
+function isCourseActiveInSegment(course, filter) {
+	if (!filter || filter === "all") return true;
+	const [cStart, cEnd] = (course?.segment || "1-6").split("-").map(Number);
+	if (filter.includes("-")) {
+		const [fStart, fEnd] = filter.split("-").map(Number);
+		return (cStart || 1) <= (fEnd || 6) && (cEnd || 6) >= (fStart || 1);
+	}
+	const fNum = Number(filter);
+	return fNum >= (cStart || 1) && fNum <= (cEnd || 6);
+}
+
 const COLOR_NAMES = ["red", "orange", "yellow", "green", "cyan", "blue", "purple", "magenta"];
 
 const COLOR_HEX = {
@@ -100,6 +117,7 @@ let state = {
 	view: "table",          // "table" | "agenda"
 	theme: null,             // null = follow system, else "light" | "dark"
 	sidebarCollapsed: false,
+	segmentFilter: "all",   // "all" | "1-2" | "1-4" | "1-6" | "3-4" | "3-6" | "5-6"
 };
 
 let searchQuery = "";
@@ -178,6 +196,12 @@ const selectedCourse = () => state.courses.find(c => c.id === state.selectedId) 
 
 function selectCourse(id) {
 	state.selectedId = id;
+	const c = selectedCourse();
+	if (c && !isCourseActiveInSegment(c, state.segmentFilter)) {
+		state.segmentFilter = "all";
+		const segSelect = $("segment-filter-select");
+		if (segSelect) segSelect.value = "all";
+	}
 	if (id && state.detailsCollapsed && typeof window.setDetailsCollapsed === "function") {
 		window.setDetailsCollapsed(false);
 	}
@@ -231,6 +255,7 @@ function dateRangeOf(course) {
 }
 
 function coursesOverlap(a, b) {
+	if (!segmentOverlap(a.segment, b.segment)) return false;
 	const ra = dateRangeOf(a), rb = dateRangeOf(b);
 	if (ra.start > rb.end || rb.start > ra.end) return false;
 	for (const [da, sa, ea] of timingsOf(a)) {
@@ -316,7 +341,8 @@ function addCourseFromCatalog(entry) {
 		return;
 	}
 	const used = new Set(state.courses.map(c => c.slot));
-	const slotCandidate = (entry.slot && SLOT_TIMES[entry.slot]) ? entry.slot : (SLOT_ORDER.find(s => !used.has(s)) || "a");
+	const normalizedSlot = (entry.slot || "").toLowerCase();
+	const slotCandidate = (normalizedSlot && SLOT_TIMES[normalizedSlot]) ? normalizedSlot : (SLOT_ORDER.find(s => !used.has(s)) || "a");
 	const course = makeCourse({
 		code: entry.code,
 		name: entry.name || "",
@@ -389,6 +415,7 @@ function placementsByDay() {
 	// day -> list of {course, start, end, cols:[first,last]|null}
 	const byDay = Object.fromEntries(DAYS.map(d => [d, []]));
 	for (const c of state.courses) {
+		if (!isCourseActiveInSegment(c, state.segmentFilter)) continue;
 		for (const [day, start, end] of timingsOf(c)) {
 			if (!byDay[day]) continue;
 			byDay[day].push({ course: c, start, end, cols: timingColumns(start, end) });
@@ -861,6 +888,7 @@ function icsStamp(date, time) {
 
 function eachEvent(cb) {
 	for (const c of state.courses) {
+		if (!isCourseActiveInSegment(c, state.segmentFilter)) continue;
 		const range = dateRangeOf(c);
 		for (const [day, start, end] of timingsOf(c)) {
 			const first = firstOccurrence(range.start, day);
@@ -1115,8 +1143,9 @@ function lookupAndFillCourseCode(code) {
 	if (entry.name) c.name = entry.name;
 	if (entry.instructors !== undefined) c.instructors = entry.instructors;
 	if (entry.location !== undefined) c.location = entry.location;
-	if (entry.slot && SLOT_TIMES[entry.slot]) {
-		c.slot = entry.slot;
+	const normSlot = (entry.slot || "").toLowerCase();
+	if (normSlot && (SLOT_TIMES[normSlot] || normSlot === "custom")) {
+		c.slot = normSlot;
 		if (!c.colorCustom) c.color = DEFAULT_SLOT_COLOR[c.slot] || c.color;
 	}
 	if (entry.segment && SEGMENTS.includes(entry.segment)) {
@@ -1291,6 +1320,16 @@ function setupShell() {
 
 	$("view-table").addEventListener("click", () => { state.view = "table"; save(); renderViews(); });
 	$("view-agenda").addEventListener("click", () => { state.view = "agenda"; save(); renderViews(); });
+
+	const segSelect = $("segment-filter-select");
+	if (segSelect) {
+		segSelect.value = state.segmentFilter || "all";
+		segSelect.addEventListener("change", e => {
+			state.segmentFilter = e.target.value;
+			save();
+			renderAll();
+		});
+	}
 
 	const openAddCourseModal = () => {
 		if (!$("find-row").hidden) $("find-close").click();
