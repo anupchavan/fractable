@@ -46,7 +46,7 @@ const SLOT_TIMES = {
 
 const SLOT_ORDER = [
 	"a", "b", "c", "d", "e", "f", "g", "p", "q", "r", "s",
-	"fn1", "fn2", "fn3", "fn4", "fn5", "an1", "an2", "an3", "an4", "an5",
+	"fn1", "fn2", "fn3", "fn4", "fn5", "an1", "an2", "an3", "an4", "an5", "custom"
 ];
 
 // slot letters shown in empty cells: per day, base slot for each column
@@ -87,6 +87,7 @@ const DEFAULT_SLOT_COLOR = {
 	p: "cyan", q: "red", r: "green", s: "blue",
 	fn1: "red", fn2: "yellow", fn3: "green", fn4: "blue", fn5: "purple",
 	an1: "cyan", an2: "green", an3: "orange", an4: "red", an5: "blue",
+	custom: "cyan",
 };
 
 /* ---------- state ---------- */
@@ -146,7 +147,10 @@ function normalizeCourse(c) {
 	for (const k in FIELD_DEFAULTS) {
 		if (!c[k] || !String(c[k]).trim()) c[k] = FIELD_DEFAULTS[k];
 	}
-	if (!SLOT_TIMES[c.slot]) c.slot = "a";
+	if (!SLOT_TIMES[c.slot] && c.slot !== "custom") c.slot = "a";
+	if (c.slot === "custom" && (!Array.isArray(c.customTimings) || c.customTimings.length === 0)) {
+		c.customTimings = [["Monday", "09:00", "09:55"], ["Wednesday", "09:00", "09:55"]];
+	}
 	if (!SEGMENTS.includes(c.segment)) c.segment = "1-6";
 	if (!COLOR_NAMES.includes(c.color)) c.color = DEFAULT_SLOT_COLOR[c.slot] || "cyan";
 	return c;
@@ -183,9 +187,40 @@ function selectCourse(id) {
 
 /* ---------- schedule helpers ---------- */
 
-const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const toMin = t => {
+	if (!t || typeof t !== "string") return 540;
+	let str = t.trim().toLowerCase();
+	if (str.includes("-")) str = str.split("-")[0].trim();
+	if (str.includes("to")) str = str.split("to")[0].trim();
 
-const timingsOf = course => SLOT_TIMES[course.slot] || [];
+	const isPM = str.includes("pm");
+	const isAM = str.includes("am");
+	str = str.replace(/am|pm/g, "").trim();
+
+	const parts = str.split(":").map(x => parseInt(x, 10));
+	let h = isNaN(parts[0]) ? 9 : parts[0];
+	let m = isNaN(parts[1]) ? 0 : parts[1];
+
+	if (isPM && h < 12) h += 12;
+	if (isAM && h === 12) h = 0;
+	if (!isPM && !isAM && h >= 1 && h <= 7) h += 12;
+
+	return h * 60 + m;
+};
+
+const minToTimeStr = mins => {
+	if (isNaN(mins)) mins = 540;
+	const h = Math.floor(mins / 60);
+	const m = mins % 60;
+	return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const timingsOf = course => {
+	if (course && course.slot === "custom" && Array.isArray(course.customTimings)) {
+		return course.customTimings;
+	}
+	return (course && SLOT_TIMES[course.slot]) || [];
+};
 
 function dateRangeOf(course) {
 	const seg = segmentRange(course.segment);
@@ -207,7 +242,7 @@ function coursesOverlap(a, b) {
 	return false;
 }
 
-// map a timing to grid columns; returns [firstCol, lastCol] or null
+// map a timing to grid columns; returns [firstCol, lastCol]
 function timingColumns(start, end) {
 	const s = toMin(start), e = toMin(end);
 	let first = -1, last = -1;
@@ -217,10 +252,14 @@ function timingColumns(start, end) {
 			last = i;
 		}
 	});
-	if (first === -1) return null;
-	// only an exact-ish fit belongs in the grid: start must match a column start
-	if (COLUMNS[first].start !== start) return null;
-	return [first, last];
+	if (first !== -1) return [first, last];
+
+	let minDiff = Infinity, best = 0;
+	COLUMNS.forEach((c, i) => {
+		const diff = Math.abs(toMin(c.start) - s);
+		if (diff < minDiff) { minDiff = diff; best = i; }
+	});
+	return [best, best];
 }
 
 /* ---------- dom helpers ---------- */
@@ -471,6 +510,9 @@ function renderBlock(day, first, last, placements) {
 			chip.append(el("span", "cname", c.code || "Untitled"));
 		}
 		if (c.location) chip.append(el("span", "cloc", c.location));
+		if (c.slot === "custom" || p.start !== COLUMNS[p.cols?.[0]]?.start || p.end !== COLUMNS[p.cols?.[1]]?.end) {
+			chip.append(el("span", "cloc", `${p.start}–${p.end}`));
+		}
 		if (c.name && c.code) chip.append(el("span", "code", c.code));
 		chip.title = `${courseTitle(c)}\n${DAY_SHORT[day]} ${p.start}–${p.end}`
 			+ (c.location ? `\n${c.location}` : "")
@@ -523,7 +565,8 @@ function fillSlotSelect() {
 	const sel = $("f-slot");
 	sel.replaceChildren();
 	for (const s of SLOT_ORDER) {
-		const o = el("option", "", "Slot " + s.toUpperCase());
+		const label = s === "custom" ? "Custom Slot" : "Slot " + s.toUpperCase();
+		const o = el("option", "", label);
 		o.value = s;
 		sel.append(o);
 	}
@@ -555,6 +598,99 @@ function renderSwatches(course) {
 	}
 }
 
+function renderCustomSlotBuilder(course) {
+	const container = $("custom-slot-builder");
+	if (!container) return;
+	if (course.slot !== "custom") {
+		container.hidden = true;
+		return;
+	}
+	container.hidden = false;
+	const list = $("custom-sessions-list");
+	list.replaceChildren();
+
+	if (!Array.isArray(course.customTimings)) {
+		course.customTimings = [["Monday", "09:00", "09:55"], ["Wednesday", "09:00", "09:55"]];
+	}
+
+	course.customTimings.forEach((session, idx) => {
+		const [day, start, end] = session;
+		const row = el("div", "custom-session-row");
+		row.style.cssText = "display: flex; align-items: center; gap: 4px; border: 1px solid var(--f-stroke); border-radius: 5px; padding: 4px 6px; background: var(--f-ui-2);";
+
+		const daySel = el("select", "prop-select");
+		daySel.style.cssText = "flex: 1; height: 24px; font-size: 11px; padding: 0 4px; min-width: 0;";
+		DAYS.forEach(d => {
+			const opt = el("option", "", DAY_SHORT[d] || d);
+			opt.value = d;
+			if (d === day) opt.selected = true;
+			daySel.append(opt);
+		});
+		daySel.addEventListener("change", () => {
+			course.customTimings[idx][0] = daySel.value;
+			save(); renderCourseList(); renderViews();
+		});
+
+		const startInput = el("input", "prop-input");
+		startInput.type = "text";
+		startInput.value = start;
+		startInput.placeholder = "12:00";
+		startInput.style.cssText = "width: 48px; height: 24px; font-size: 11px; text-align: center; padding: 0 2px; font-family: var(--font-mono);";
+
+		const sep = el("span", "", "–");
+		sep.style.cssText = "opacity: 0.6; font-size: 11px;";
+
+		const endInput = el("input", "prop-input");
+		endInput.type = "text";
+		endInput.value = end;
+		endInput.placeholder = "13:25";
+		endInput.style.cssText = "width: 48px; height: 24px; font-size: 11px; text-align: center; padding: 0 2px; font-family: var(--font-mono);";
+
+		const updateTimes = (isFinal = false) => {
+			let sVal = startInput.value.trim();
+			let eVal = endInput.value.trim();
+			if (sVal.includes("-") || sVal.includes("to")) {
+				const parts = sVal.split(/[-]|to/);
+				if (parts.length >= 2) {
+					sVal = parts[0].trim();
+					eVal = parts[1].trim();
+					startInput.value = sVal;
+					endInput.value = eVal;
+				}
+			}
+			if (isFinal) {
+				sVal = minToTimeStr(toMin(sVal));
+				eVal = minToTimeStr(toMin(eVal));
+				startInput.value = sVal;
+				endInput.value = eVal;
+			}
+			course.customTimings[idx][1] = sVal;
+			course.customTimings[idx][2] = eVal;
+			save();
+			renderCourseList();
+			renderViews();
+		};
+
+		startInput.addEventListener("input", () => updateTimes(false));
+		startInput.addEventListener("change", () => updateTimes(true));
+		endInput.addEventListener("input", () => updateTimes(false));
+		endInput.addEventListener("change", () => updateTimes(true));
+
+		const delBtn = el("button", "btn btn-ghost");
+		delBtn.style.cssText = "width: 22px; height: 22px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--f-danger); flex-shrink: 0;";
+		delBtn.title = "Remove session";
+		delBtn.type = "button";
+		delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+		delBtn.addEventListener("click", () => {
+			course.customTimings.splice(idx, 1);
+			save(); renderAll();
+		});
+
+		row.append(daySel, startInput, sep, endInput, delBtn);
+		list.append(row);
+	});
+}
+
 function renderDetails() {
 	const course = selectedCourse();
 	$("details-empty").hidden = !!course;
@@ -568,6 +704,7 @@ function renderDetails() {
 	$("f-slot").value = course.slot;
 	$("f-segment").value = course.segment;
 
+	renderCustomSlotBuilder(course);
 	renderSwatches(course);
 }
 
@@ -890,21 +1027,37 @@ function exportPNG(theme) {
 				: T.border;
 			ctx.stroke();
 
-			ctx.textAlign = "left";
-			ctx.font = font(12, 400, true);
-			ctx.fillStyle = single ? T.chip(entries[0].p.course.color).tx2 : T.letter;
-			ctx.fillText(label.toUpperCase(), bx + 12, y + 22);
-
 			if (single) {
 				const c = entries[0].p.course;
+				const p = entries[0].p;
 				const cc = T.chip(c.color);
-				ctx.font = font(16, 550);
+
+				const cornerText = c.slot === "custom" ? `${p.start}–${p.end}` : label.toUpperCase();
+				ctx.textAlign = "left";
+				ctx.font = font(12, 500, true);
+				ctx.fillStyle = cc.tx2;
+				ctx.fillText(cornerText, bx + 12, y + 22);
+
+				ctx.font = font(16, 600);
 				ctx.fillStyle = cc.tx;
-				ctx.fillText(clipText(ctx, c.code, bw - 24), bx + 12, y + 56);
+				ctx.fillText(clipText(ctx, c.code || "Untitled", bw - 24), bx + 12, y + 54);
+
 				ctx.font = font(13, 450);
 				ctx.fillStyle = cc.tx2;
-				ctx.fillText(clipText(ctx, c.name, bw - 24), bx + 12, y + 78);
+				ctx.fillText(clipText(ctx, c.name, bw - 24), bx + 12, y + 74);
+
+				const sub = [c.location, c.slot === "custom" ? "" : `${p.start}–${p.end}`].filter(Boolean).join(" · ");
+				if (sub) {
+					ctx.font = font(11, 550);
+					ctx.fillStyle = cc.tx2;
+					ctx.fillText(clipText(ctx, sub, bw - 24), bx + 12, y + 94);
+				}
 			} else if (entries.length > 1) {
+				ctx.textAlign = "left";
+				ctx.font = font(12, 400, true);
+				ctx.fillStyle = T.letter;
+				ctx.fillText(label.toUpperCase(), bx + 12, y + 22);
+
 				const ch = (RH - 36 - 6 * (entries.length - 1)) / entries.length;
 				entries.forEach(({ p, conflict }, k) => {
 					const cy = y + 30 + k * (ch + 6);
@@ -917,7 +1070,8 @@ function exportPNG(theme) {
 					ctx.stroke();
 					ctx.font = font(13, 550);
 					ctx.fillStyle = cc.tx;
-					ctx.fillText(clipText(ctx, p.course.code, bw - 36), bx + 16, cy + ch / 2 + 5);
+					const str = p.course.slot === "custom" ? `${p.course.code} (${p.start}–${p.end})` : p.course.code;
+					ctx.fillText(clipText(ctx, str, bw - 36), bx + 16, cy + ch / 2 + 5);
 				});
 			}
 		}
@@ -1027,10 +1181,30 @@ function setupDetails() {
 	$("f-slot").addEventListener("change", () => {
 		const c = selectedCourse();
 		if (!c) return;
+		const oldSlot = c.slot;
 		c.slot = $("f-slot").value;
+		if (c.slot === "custom" && (!Array.isArray(c.customTimings) || c.customTimings.length === 0)) {
+			const prevTimings = SLOT_TIMES[oldSlot];
+			if (prevTimings && prevTimings.length > 0) {
+				c.customTimings = JSON.parse(JSON.stringify(prevTimings));
+			} else {
+				c.customTimings = [["Monday", "09:00", "09:55"], ["Wednesday", "09:00", "09:55"]];
+			}
+		}
 		if (!c.colorCustom) c.color = DEFAULT_SLOT_COLOR[c.slot] || c.color;
 		save(); renderAll();
 	});
+
+	const addCustomBtn = $("add-custom-session");
+	if (addCustomBtn) {
+		addCustomBtn.addEventListener("click", () => {
+			const c = selectedCourse();
+			if (!c || c.slot !== "custom") return;
+			if (!Array.isArray(c.customTimings)) c.customTimings = [];
+			c.customTimings.push(["Monday", "14:30", "15:25"]);
+			save(); renderAll();
+		});
+	}
 
 	$("f-segment").addEventListener("change", () => {
 		const c = selectedCourse();

@@ -1023,6 +1023,10 @@ dialog .dlg-buttons { display: flex; justify-content: flex-end; gap: 8px; }
 /* ---- Print ----------------------------------------------------------------- */
 @media print {
 	@page { margin: 0; }
+	* {
+		-webkit-print-color-adjust: exact !important;
+		print-color-adjust: exact !important;
+	}
 	.paper::before {
 		content: "Timetable";
 		display: block;
