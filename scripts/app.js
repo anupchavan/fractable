@@ -26,7 +26,7 @@ const SLOT_TIMES = {
 	c: [["Monday", "11:00", "11:55"], ["Wednesday", "10:00", "10:55"], ["Thursday", "09:00", "09:55"]],
 	d: [["Monday", "12:00", "12:55"], ["Tuesday", "09:00", "09:55"], ["Friday", "11:00", "11:55"]],
 	e: [["Tuesday", "10:00", "10:55"], ["Thursday", "12:00", "12:55"], ["Friday", "09:00", "09:55"]],
-	f: [["Tuesday", "11:00", "11:55"], ["Wednesday", "14:30", "17:25"], ["Friday", "10:00", "10:55"]],
+	f: [["Tuesday", "11:00", "11:55"], ["Wednesday", "14:30", "15:25"], ["Friday", "10:00", "10:55"]],
 	g: [["Tuesday", "12:00", "12:55"], ["Wednesday", "12:00", "12:55"], ["Friday", "12:00", "12:55"]],
 	p: [["Monday", "14:30", "15:55"], ["Thursday", "16:00", "17:25"]],
 	q: [["Monday", "16:00", "17:25"], ["Thursday", "14:30", "15:55"]],
@@ -53,7 +53,7 @@ const SLOT_ORDER = [
 const BASE_GRID = {
 	Monday: ["a", "b", "c", "d", "p", "q"],
 	Tuesday: ["d", "e", "f", "g", "r", "s"],
-	Wednesday: ["b", "c", "a", "g", "f", "f"],
+	Wednesday: ["b", "c", "a", "g", "f", ""],
 	Thursday: ["c", "a", "b", "e", "q", "p"],
 	Friday: ["e", "f", "d", "g", "s", "r"],
 };
@@ -368,8 +368,6 @@ function dayBlocks(day, placements) {
 			const target = group[Math.max(a, lo)];
 			for (let i = Math.max(a, lo); i <= Math.min(b, hi); i++) group[i] = target;
 		};
-		// Wednesday lab F occupies both afternoon columns
-		if (day === "Wednesday" && lo === 4) mergeRange(4, 5);
 		for (const p of placements) {
 			if (!p.cols) continue;
 			const [f, l] = p.cols;
