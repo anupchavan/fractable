@@ -7,6 +7,7 @@
 /* ---------- schedule constants (IITH fractal system) ---------- */
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const ALL_DAYS = [...DAYS, "Saturday", "Sunday"];
 const DAY_ABBR = { Monday: "MON", Tuesday: "TUE", Wednesday: "WED", Thursday: "THU", Friday: "FRI" };
 const DAY_SHORT = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri" };
 
@@ -58,7 +59,10 @@ const BASE_GRID = {
 	Friday: ["e", "f", "d", "g", "s", "r"],
 };
 
-const SEGMENTS = ["1-2", "1-4", "1-6", "3-4", "3-6", "5-6"];
+const SEGMENTS = ["1-2", "1-3", "1-4", "1-6", "3-4", "3-6", "4-6", "5-6"];
+
+// segment-period filters shown as the second view row
+const SEG_VIEWS = ["1-2", "3-4", "5-6"];
 
 // Segment boundaries from the institute schedule (Fall 2026)
 const SEGMENT_BOUNDS = {
@@ -87,6 +91,7 @@ const DEFAULT_SLOT_COLOR = {
 	p: "cyan", q: "red", r: "green", s: "blue",
 	fn1: "red", fn2: "yellow", fn3: "green", fn4: "blue", fn5: "purple",
 	an1: "cyan", an2: "green", an3: "orange", an4: "red", an5: "blue",
+	custom: "cyan",
 };
 
 /* ---------- state ---------- */
@@ -97,6 +102,7 @@ let state = {
 	courses: [],
 	selectedId: null,
 	view: "table",          // "table" | "agenda"
+	segView: null,           // null = whole semester, else one of SEG_VIEWS
 	theme: null,             // null = follow system, else "light" | "dark"
 	sidebarCollapsed: false,
 };
@@ -142,11 +148,17 @@ function migrateLegacy() {
 // text fields are never empty — defaults fill in and stick until replaced
 const FIELD_DEFAULTS = { code: "ID1063", name: "Intro to Programming", instructors: "Instructors", location: "LH 5" };
 
+const validTime = t => typeof t === "string" && /^\d{2}:\d{2}$/.test(t);
+
 function normalizeCourse(c) {
 	for (const k in FIELD_DEFAULTS) {
 		if (!c[k] || !String(c[k]).trim()) c[k] = FIELD_DEFAULTS[k];
 	}
-	if (!SLOT_TIMES[c.slot]) c.slot = "a";
+	if (!Array.isArray(c.customTimes)) c.customTimes = [];
+	c.customTimes = c.customTimes.filter(t => Array.isArray(t)
+		&& ALL_DAYS.includes(t[0]) && validTime(t[1]) && validTime(t[2])
+		&& toMin(t[1]) < toMin(t[2]));
+	if (!SLOT_TIMES[c.slot] && c.slot !== "custom") c.slot = "a";
 	if (!SEGMENTS.includes(c.segment)) c.segment = "1-6";
 	if (!COLOR_NAMES.includes(c.color)) c.color = DEFAULT_SLOT_COLOR[c.slot] || "cyan";
 	return c;
@@ -162,6 +174,7 @@ function makeCourse(partial = {}) {
 		location: "",
 		slot,
 		segment: "1-6",
+		customTimes: [],
 		color: DEFAULT_SLOT_COLOR[slot] || "cyan",
 		colorCustom: false,
 		startDate: "",
@@ -176,7 +189,9 @@ const selectedCourse = () => state.courses.find(c => c.id === state.selectedId) 
 
 const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 
-const timingsOf = course => SLOT_TIMES[course.slot] || [];
+// custom times (day/start/end triples) override the slot's canonical times
+const hasCustomTimes = course => (course.customTimes || []).length > 0;
+const timingsOf = course => hasCustomTimes(course) ? course.customTimes : (SLOT_TIMES[course.slot] || []);
 
 function dateRangeOf(course) {
 	const seg = segmentRange(course.segment);
@@ -198,8 +213,10 @@ function coursesOverlap(a, b) {
 	return false;
 }
 
-// map a timing to grid columns; returns [firstCol, lastCol] or null
-function timingColumns(start, end) {
+// map a timing to grid columns; returns {first, last, snap} or null.
+// snap=true renders as full columns (slot-derived times); custom times that
+// don't line up with the column edges render proportionally instead.
+function timingColumns(start, end, custom) {
 	const s = toMin(start), e = toMin(end);
 	let first = -1, last = -1;
 	COLUMNS.forEach((c, i) => {
@@ -209,9 +226,13 @@ function timingColumns(start, end) {
 		}
 	});
 	if (first === -1) return null;
-	// only an exact-ish fit belongs in the grid: start must match a column start
-	if (COLUMNS[first].start !== start) return null;
-	return [first, last];
+	if (!custom) {
+		// slot times: only an exact-ish fit belongs in the grid
+		if (COLUMNS[first].start !== start) return null;
+		return { first, last, snap: true };
+	}
+	const snap = COLUMNS[first].start === start && COLUMNS[last].end === end;
+	return { first, last, snap };
 }
 
 /* ---------- dom helpers ---------- */
@@ -273,6 +294,7 @@ function renderCourseList() {
 	for (const c of courses) {
 		const row = el("button", `course-row chip-${c.color}`);
 		if (c.id === state.selectedId) row.classList.add("selected");
+		if (!inSegView(c)) row.classList.add("dimmed");
 		row.append(el("span", "name", courseTitle(c)));
 		row.append(el("span", "slot-tag", c.slot));
 		row.addEventListener("click", () => {
@@ -285,13 +307,22 @@ function renderCourseList() {
 
 /* ---------- rendering: timetable ---------- */
 
+// does a course run at all during the current segment-view period?
+function inSegView(course) {
+	if (!state.segView) return true;
+	const f = segmentRange(state.segView);
+	const r = dateRangeOf(course);
+	return r.start <= f.end && f.start <= r.end;
+}
+
 function placementsByDay() {
-	// day -> list of {course, start, end, cols:[first,last]|null}
+	// day -> list of {course, start, end, cols:{first,last,snap}|null}
 	const byDay = Object.fromEntries(DAYS.map(d => [d, []]));
 	for (const c of state.courses) {
+		if (!inSegView(c)) continue;
 		for (const [day, start, end] of timingsOf(c)) {
 			if (!byDay[day]) continue;
-			byDay[day].push({ course: c, start, end, cols: timingColumns(start, end) });
+			byDay[day].push({ course: c, start, end, cols: timingColumns(start, end, hasCustomTimes(c)) });
 		}
 	}
 	return byDay;
@@ -311,7 +342,7 @@ function dayBlocks(day, placements) {
 		if (day === "Wednesday" && lo === 4) mergeRange(4, 5);
 		for (const p of placements) {
 			if (!p.cols) continue;
-			const [f, l] = p.cols;
+			const { first: f, last: l } = p.cols;
 			if (l < lo || f > hi) continue;
 			mergeRange(f, l);
 		}
@@ -327,20 +358,26 @@ function dayBlocks(day, placements) {
 }
 
 function blockInfo(day, first, last, placements) {
-	const here = placements.filter(p => p.cols && p.cols[1] >= first && p.cols[0] <= last);
-	let label;
-	if (here.length) {
-		label = here[0].course.slot;
-	} else {
+	const here = placements.filter(p => p.cols && p.cols.last >= first && p.cols.first <= last);
+	const baseLetters = () => {
 		const letters = new Set();
 		for (let i = first; i <= last; i++) letters.add(BASE_GRID[day][i]);
-		label = [...letters].join("/");
-	}
+		return [...letters].join("/");
+	};
+	const slotted = here.find(p => p.course.slot !== "custom");
+	const label = here.length ? (slotted ? slotted.course.slot : baseLetters()) : baseLetters();
 	const entries = here.map(p => ({
 		p,
 		conflict: here.some(o => o !== p && coursesOverlap(p.course, o.course)),
 	}));
 	return { label, entries };
+}
+
+// fraction of the block's time span covered by [start, end] (for custom times)
+function blockFraction(first, last, start, end) {
+	const bs = toMin(COLUMNS[first].start), be = toMin(COLUMNS[last].end);
+	const s = Math.max(toMin(start), bs), e = Math.min(toMin(end), be);
+	return { left: (s - bs) / (be - bs), width: Math.max(e - s, 15) / (be - bs) };
 }
 
 function renderTimetable() {
@@ -390,13 +427,16 @@ function renderBlock(day, first, last, placements) {
 	const { label, entries } = blockInfo(day, first, last, placements);
 	cell.append(el("span", "slot-letter", label));
 
-	if (entries.length === 1) {
+	const snapped = entries.filter(en => en.p.cols.snap);
+	const partial = entries.filter(en => !en.p.cols.snap);
+
+	if (entries.length === 1 && snapped.length === 1) {
 		const c = entries[0].p.course;
 		cell.classList.add("occupied", `chip-${c.color}`);
 		if (c.id === state.selectedId) cell.classList.add("selected");
 	}
 
-	for (const { p, conflict } of entries) {
+	const makeChip = (p, conflict) => {
 		const c = p.course;
 		const chip = el("button", `tt-chip chip-${c.color}`);
 		if (c.id === state.selectedId) chip.classList.add("selected");
@@ -410,8 +450,22 @@ function renderBlock(day, first, last, placements) {
 			state.selectedId = c.id;
 			save(); renderAll();
 		});
+		return chip;
+	};
+
+	for (const { p, conflict } of snapped) cell.append(makeChip(p, conflict));
+
+	// custom times render at their true position and width within the block
+	partial.forEach(({ p, conflict }, k) => {
+		const chip = makeChip(p, conflict);
+		chip.classList.add("partial");
+		const { left, width } = blockFraction(first, last, p.start, p.end);
+		chip.style.left = `${(left * 100).toFixed(2)}%`;
+		chip.style.width = `${(width * 100).toFixed(2)}%`;
+		chip.style.top = `calc(20px + (100% - 24px) * ${(k / partial.length).toFixed(4)})`;
+		chip.style.height = `calc((100% - 24px) / ${partial.length} - 3px)`;
 		cell.append(chip);
-	}
+	});
 	return cell;
 }
 
@@ -459,6 +513,9 @@ function fillSlotSelect() {
 		o.value = s;
 		sel.append(o);
 	}
+	const o = el("option", "", "Custom times");
+	o.value = "custom";
+	sel.append(o);
 }
 
 function fillSegmentSelect() {
@@ -487,6 +544,54 @@ function renderSwatches(course) {
 	}
 }
 
+/* ---------- rendering: class times editor ---------- */
+
+// read the editor rows back into [day, start, end] triples
+function readTimeRows() {
+	return [...document.querySelectorAll("#times-list .time-row")].map(row => [
+		row.querySelector(".t-day").value,
+		row.querySelector(".t-start").value,
+		row.querySelector(".t-end").value,
+	]).filter(t => t[1] && t[2] && toMin(t[1]) < toMin(t[2]));
+}
+
+function commitTimeRows(course) {
+	const rows = readTimeRows();
+	const slotTimes = SLOT_TIMES[course.slot] || [];
+	const same = rows.length === slotTimes.length && rows.every((t, i) =>
+		t[0] === slotTimes[i][0] && t[1] === slotTimes[i][1] && t[2] === slotTimes[i][2]);
+	course.customTimes = same ? [] : rows;
+	course.dateModified = new Date().toISOString();
+	save(); renderAll();
+}
+
+function renderTimes(course) {
+	const list = $("times-list");
+	list.replaceChildren();
+	for (const [day, start, end] of timingsOf(course)) {
+		const row = el("div", "prop-row time-row");
+		const daySel = el("select", "prop-select t-day");
+		for (const d of ALL_DAYS) {
+			const o = el("option", "", DAY_SHORT[d] || d.slice(0, 3));
+			o.value = d;
+			daySel.append(o);
+		}
+		daySel.value = day;
+		const s = el("input", "prop-input t-start");
+		s.type = "time"; s.value = start;
+		const e = el("input", "prop-input t-end");
+		e.type = "time"; e.value = end;
+		const x = el("button", "icon-btn time-remove", "×");
+		x.type = "button";
+		x.title = "Remove this time";
+		[daySel, s, e].forEach(i => i.addEventListener("change", () => commitTimeRows(course)));
+		x.addEventListener("click", () => { row.remove(); commitTimeRows(course); });
+		row.append(daySel, s, e, x);
+		list.append(row);
+	}
+	$("reset-times").hidden = !(hasCustomTimes(course) && course.slot !== "custom");
+}
+
 function renderDetails() {
 	const course = selectedCourse();
 	$("details-empty").hidden = !!course;
@@ -500,6 +605,7 @@ function renderDetails() {
 	$("f-slot").value = course.slot;
 	$("f-segment").value = course.segment;
 
+	renderTimes(course);
 	renderSwatches(course);
 }
 
@@ -510,6 +616,9 @@ function renderViews() {
 	$("agenda-view").hidden = state.view !== "agenda";
 	$("view-table").classList.toggle("active", state.view === "table");
 	$("view-agenda").classList.toggle("active", state.view === "agenda");
+	document.querySelectorAll(".seg-view").forEach(b => {
+		b.classList.toggle("active", (b.dataset.seg || null) === state.segView);
+	});
 	if (state.view === "table") renderTimetable(); else renderAgenda();
 }
 
@@ -669,26 +778,56 @@ function eachEvent(cb) {
 const icsEscape = t => String(t)
 	.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 
-function exportICS() {
-	let ics = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fractable//Timetable//EN\r\n";
+// RFC 5545: content lines over 75 octets must be folded (CRLF + space)
+function icsFold(line) {
+	const out = [];
+	while (line.length > 74) {
+		out.push(line.slice(0, 74));
+		line = " " + line.slice(74);
+	}
+	out.push(line);
+	return out.join("\r\n");
+}
+
+// end-of-day IST expressed in UTC (23:59:59 IST = 18:29:59Z the same date),
+// as RRULE UNTIL must be UTC when DTSTART carries a TZID
+const untilUTC = endDate => endDate.replace(/-/g, "") + "T182959Z";
+
+function buildICS() {
+	const now = new Date();
+	const p = n => String(n).padStart(2, "0");
+	const dtstamp = `${now.getUTCFullYear()}${p(now.getUTCMonth() + 1)}${p(now.getUTCDate())}`
+		+ `T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
+
+	const lines = [
+		"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fractable//Timetable//EN",
+		"CALSCALE:GREGORIAN",
+		"BEGIN:VTIMEZONE", "TZID:Asia/Kolkata",
+		"BEGIN:STANDARD", "DTSTART:19700101T000000",
+		"TZOFFSETFROM:+0530", "TZOFFSETTO:+0530", "TZNAME:IST",
+		"END:STANDARD", "END:VTIMEZONE",
+	];
 	let i = 0;
 	eachEvent((c, date, start, end, range) => {
-		const until = range.end.replace(/-/g, "") + "T235959";
 		const desc = [c.code && `Course code: ${c.code}`, c.instructors && `Instructors: ${c.instructors}`]
 			.filter(Boolean).map(icsEscape).join("\\n");
-		ics += "BEGIN:VEVENT\r\n";
-		ics += `UID:fractable-${c.id}-${i++}@fractable\r\n`;
-		ics += `SUMMARY:${icsEscape(courseTitle(c))}\r\n`;
-		if (desc) ics += `DESCRIPTION:${desc}\r\n`;
-		if (c.location) ics += `LOCATION:${icsEscape(c.location)}\r\n`;
-		ics += `DTSTART;TZID=Asia/Kolkata:${icsStamp(date, start)}\r\n`;
-		ics += `DTEND;TZID=Asia/Kolkata:${icsStamp(date, end)}\r\n`;
-		ics += `RRULE:FREQ=WEEKLY;UNTIL=${until}Z\r\n`;
-		ics += "END:VEVENT\r\n";
+		lines.push("BEGIN:VEVENT");
+		lines.push(`UID:fractable-${c.id}-${i++}@fractable`);
+		lines.push(`DTSTAMP:${dtstamp}`);
+		lines.push(`SUMMARY:${icsEscape(courseTitle(c))}`);
+		if (desc) lines.push(`DESCRIPTION:${desc}`);
+		if (c.location) lines.push(`LOCATION:${icsEscape(c.location)}`);
+		lines.push(`DTSTART;TZID=Asia/Kolkata:${icsStamp(date, start)}`);
+		lines.push(`DTEND;TZID=Asia/Kolkata:${icsStamp(date, end)}`);
+		lines.push(`RRULE:FREQ=WEEKLY;UNTIL=${untilUTC(range.end)}`);
+		lines.push("END:VEVENT");
 	});
-	ics += "END:VCALENDAR\r\n";
+	lines.push("END:VCALENDAR");
+	return lines.map(icsFold).join("\r\n") + "\r\n";
+}
 
-	const blob = new Blob([ics], { type: "text/calendar" });
+function exportICS() {
+	const blob = new Blob([buildICS()], { type: "text/calendar" });
 	const link = document.createElement("a");
 	link.href = URL.createObjectURL(blob);
 	link.download = "fractable.ics";
@@ -699,7 +838,7 @@ function exportICS() {
 async function exportGoogleCalendar() {
 	const urls = [];
 	eachEvent((c, date, start, end, range) => {
-		const until = range.end.replace(/-/g, "") + "T235959Z";
+		const until = untilUTC(range.end);
 		let url = "https://www.google.com/calendar/render?action=TEMPLATE";
 		url += `&text=${encodeURIComponent(courseTitle(c))}`;
 		url += `&dates=${icsStamp(date, start)}/${icsStamp(date, end)}`;
@@ -777,7 +916,7 @@ function exportPNG(theme) {
 	ctx.fillStyle = T.title;
 	ctx.font = font(28, 550);
 	try { ctx.letterSpacing = "-0.8px"; } catch (err) { /* older canvas */ }
-	ctx.fillText("Timetable", W / 2, M + 26);
+	ctx.fillText(state.segView ? `Timetable · Segment ${state.segView.replace("-", "–")}` : "Timetable", W / 2, M + 26);
 	try { ctx.letterSpacing = "0px"; } catch (err) { /* older canvas */ }
 
 	ctx.textAlign = "center";
@@ -810,7 +949,9 @@ function exportPNG(theme) {
 			const bx = xs[first][0];
 			const bw = xs[last][0] + xs[last][1] - bx;
 			const { label, entries } = blockInfo(day, first, last, placements);
-			const single = entries.length === 1;
+			const snapped = entries.filter(en => en.p.cols.snap);
+			const partial = entries.filter(en => !en.p.cols.snap);
+			const single = entries.length === 1 && snapped.length === 1;
 
 			ctx.beginPath();
 			ctx.roundRect(bx, y, bw, RH, 10);
@@ -837,20 +978,25 @@ function exportPNG(theme) {
 				ctx.font = font(13, 450);
 				ctx.fillStyle = cc.tx2;
 				ctx.fillText(clipText(ctx, c.name, bw - 24), bx + 12, y + 78);
-			} else if (entries.length > 1) {
-				const ch = (RH - 36 - 6 * (entries.length - 1)) / entries.length;
-				entries.forEach(({ p, conflict }, k) => {
+			} else if (entries.length) {
+				const rows = [...snapped.map(en => ({ en, fx: 0, fw: 1 })),
+					...partial.map(en => ({ en, ...(({ left, width }) => ({ fx: left, fw: width }))(
+						blockFraction(first, last, en.p.start, en.p.end)) }))];
+				const ch = (RH - 36 - 6 * (rows.length - 1)) / rows.length;
+				rows.forEach(({ en: { p, conflict }, fx, fw }, k) => {
 					const cy = y + 30 + k * (ch + 6);
+					const cx = bx + 6 + fx * (bw - 12);
+					const cw = Math.max(fw * (bw - 12), 40);
 					const cc = T.chip(p.course.color);
 					ctx.beginPath();
-					ctx.roundRect(bx + 6, cy, bw - 12, ch, 8);
+					ctx.roundRect(cx, cy, cw, ch, 8);
 					ctx.fillStyle = cc.bg;
 					ctx.fill();
 					ctx.strokeStyle = conflict ? T.conflict : cc.edge;
 					ctx.stroke();
 					ctx.font = font(13, 550);
 					ctx.fillStyle = cc.tx;
-					ctx.fillText(clipText(ctx, p.course.code, bw - 36), bx + 16, cy + ch / 2 + 5);
+					ctx.fillText(clipText(ctx, p.course.code, cw - 24), cx + 10, cy + ch / 2 + 5);
 				});
 			}
 		}
@@ -910,8 +1056,29 @@ function setupDetails() {
 	$("f-slot").addEventListener("change", () => {
 		const c = selectedCourse();
 		if (!c) return;
+		const prev = c.slot;
 		c.slot = $("f-slot").value;
+		if (c.slot === "custom") {
+			// keep the times visible: seed the editor from the previous slot
+			if (!hasCustomTimes(c)) c.customTimes = (SLOT_TIMES[prev] || []).map(t => [...t]);
+		} else {
+			c.customTimes = []; // an explicit slot choice restores its canonical times
+		}
 		if (!c.colorCustom) c.color = DEFAULT_SLOT_COLOR[c.slot] || c.color;
+		save(); renderAll();
+	});
+
+	$("add-time").addEventListener("click", () => {
+		const c = selectedCourse();
+		if (!c) return;
+		c.customTimes = [...timingsOf(c).map(t => [...t]), ["Monday", "09:00", "09:55"]];
+		save(); renderAll();
+	});
+
+	$("reset-times").addEventListener("click", () => {
+		const c = selectedCourse();
+		if (!c) return;
+		c.customTimes = [];
 		save(); renderAll();
 	});
 
@@ -934,6 +1101,68 @@ function setupDetails() {
 
 }
 
+/* ---------- course suggestions (from scripts/catalog.js) ---------- */
+
+function applyCatalogEntry(entry) {
+	const c = selectedCourse();
+	if (!c) return;
+	c.code = entry.code;
+	c.name = entry.name;
+	if (entry.inst) c.instructors = entry.inst;
+	if (entry.loc) c.location = entry.loc;
+	c.slot = SLOT_TIMES[entry.slot] ? entry.slot : "custom";
+	if (SEGMENTS.includes(entry.seg)) c.segment = entry.seg;
+	c.customTimes = (entry.times || []).map(t => [...t]);
+	if (!c.colorCustom) c.color = DEFAULT_SLOT_COLOR[c.slot] || "cyan";
+	c.dateModified = new Date().toISOString();
+	save(); renderAll();
+}
+
+function setupSuggest(inputId) {
+	if (typeof CATALOG === "undefined") return;
+	const input = $(inputId);
+	const box = input.parentElement.querySelector(".suggest-list");
+	let items = [], idx = -1;
+
+	const close = () => { box.hidden = true; box.replaceChildren(); items = []; idx = -1; };
+
+	const highlight = () => {
+		[...box.children].forEach((n, i) => n.classList.toggle("active", i === idx));
+		if (idx >= 0) box.children[idx].scrollIntoView({ block: "nearest" });
+	};
+
+	const update = () => {
+		const q = input.value.trim().toLowerCase();
+		if (q.length < 2 || !selectedCourse()) return close();
+		items = CATALOG.filter(e =>
+			e.code.toLowerCase().includes(q) || e.name.toLowerCase().includes(q)).slice(0, 12);
+		box.replaceChildren();
+		idx = -1;
+		if (items.length === 0) return close();
+		items.forEach(e => {
+			const row = el("button", "suggest-item");
+			row.type = "button";
+			row.append(el("span", "s-code", e.code));
+			row.append(el("span", "s-name", e.name));
+			row.append(el("span", "s-tag", (e.slot ? e.slot : "✱") + (e.seg && e.seg !== "1-6" ? " · " + e.seg : "")));
+			// mousedown fires before the input's blur closes the list
+			row.addEventListener("mousedown", ev => { ev.preventDefault(); applyCatalogEntry(e); close(); });
+			box.append(row);
+		});
+		box.hidden = false;
+	};
+
+	input.addEventListener("input", update);
+	input.addEventListener("blur", () => setTimeout(close, 100));
+	input.addEventListener("keydown", e => {
+		if (box.hidden) return;
+		if (e.key === "ArrowDown") { e.preventDefault(); idx = Math.min(idx + 1, items.length - 1); highlight(); }
+		else if (e.key === "ArrowUp") { e.preventDefault(); idx = Math.max(idx - 1, 0); highlight(); }
+		else if (e.key === "Enter" && idx >= 0) { e.preventDefault(); applyCatalogEntry(items[idx]); close(); }
+		else if (e.key === "Escape") { e.stopPropagation(); close(); }
+	});
+}
+
 /* ---------- shell wiring ---------- */
 
 function setupShell() {
@@ -949,6 +1178,13 @@ function setupShell() {
 
 	$("view-table").addEventListener("click", () => { state.view = "table"; save(); renderViews(); });
 	$("view-agenda").addEventListener("click", () => { state.view = "agenda"; save(); renderViews(); });
+
+	document.querySelectorAll(".seg-view").forEach(b => {
+		b.addEventListener("click", () => {
+			state.segView = b.dataset.seg || null;
+			save(); renderCourseList(); renderViews();
+		});
+	});
 
 	$("add-course").addEventListener("click", () => {
 		if (!$("find-row").hidden) $("find-close").click();
@@ -1095,16 +1331,27 @@ function importFromHash() {
 			const code = String(item.code || "").trim();
 			if (!code || state.courses.some(c => c.code === code)) continue;
 			let slot = String(item.slot || "").trim().toLowerCase();
+			// the running-course catalog fills what AIMS doesn't send
+			const cat = typeof CATALOG !== "undefined"
+				? (CATALOG.find(e => e.code === code && e.slot === slot) || CATALOG.find(e => e.code === code))
+				: null;
 			if (!SLOT_TIMES[slot]) {
-				const used = new Set(state.courses.map(c => c.slot));
-				slot = SLOT_ORDER.find(x => !used.has(x)) || "a";
+				if (cat && SLOT_TIMES[cat.slot]) slot = cat.slot;
+				else if (cat && cat.times.length) slot = "custom";
+				else {
+					const used = new Set(state.courses.map(c => c.slot));
+					slot = SLOT_ORDER.find(x => !used.has(x)) || "a";
+				}
 			}
+			const segment = String(item.segment || "").trim() || (cat ? cat.seg : "");
 			const course = makeCourse({
 				code,
-				name: String(item.name || "").trim(),
-				location: String(item.location || "").trim(),
+				name: String(item.name || "").trim() || (cat ? cat.name : ""),
+				location: String(item.location || "").trim() || (cat ? cat.loc : ""),
+				instructors: cat ? cat.inst : "",
 				slot,
-				segment: SEGMENTS.includes(String(item.segment || "").trim()) ? String(item.segment).trim() : "1-6",
+				segment: SEGMENTS.includes(segment) ? segment : "1-6",
+				customTimes: cat && (!SLOT_TIMES[slot] || cat.slot === slot) ? cat.times.map(t => [...t]) : [],
 			});
 			state.courses.push(course);
 			if (!firstId) firstId = course.id;
@@ -1144,6 +1391,8 @@ applyTheme();
 setTimeout(() => document.body.classList.add("logo-static"), 2200);
 setupDetails();
 setupShell();
+setupSuggest("f-code");
+setupSuggest("f-name");
 importFromURL();
 importFromHash();
 renderAll();

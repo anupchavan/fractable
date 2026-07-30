@@ -318,6 +318,16 @@ body.logo-static .logo-word path { animation: none; }
 	color: var(--f-tx);
 }
 
+/* second view row: segment-period filter (text buttons) */
+.seg-row { margin-top: 6px; }
+.seg-row button {
+	font-size: 10px;
+	line-height: 14px;
+	font-weight: 550;
+	font-family: var(--font-mono);
+	letter-spacing: 0.2px;
+}
+
 /* ---- Sidebar: course list ------------------------------------------------ */
 .courses-section {
 	display: flex;
@@ -374,6 +384,7 @@ body.logo-static .logo-word path { animation: none; }
 }
 .course-row:hover { background: var(--f-ghost-hover); }
 .course-row.selected { background: var(--f-select-bg); color: var(--f-select-tx); }
+.course-row.dimmed { opacity: 0.45; }
 .course-row .name {
 	flex: 1;
 	overflow: hidden;
@@ -606,6 +617,19 @@ body.details-collapsed #details-island { display: flex; }
 }
 .tt-chip.conflict { border-color: var(--f-danger); }
 
+/* custom-time chip: absolutely positioned, width mirrors the real duration */
+.tt-chip.partial {
+	position: absolute;
+	flex: none;
+	min-width: 26px;
+	padding: 2px 5px;
+	background: var(--cc-bg);
+	border-color: var(--cc-solid);
+	border-style: dashed;
+}
+.tt-chip.partial:hover, .tt-chip.partial.selected { border-style: solid; }
+.tt-chip.partial.conflict { border-color: var(--f-danger); }
+
 .tt-conflict-note {
 	margin-top: 12px;
 	color: var(--f-danger);
@@ -787,6 +811,66 @@ textarea.prop-input {
 	line-height: 14px;
 }
 .prop-hint.full { padding-left: 16px; }
+
+/* class-times editor rows */
+.times-title { height: 24px; padding-top: 4px; }
+.time-row { gap: 4px; }
+.time-row .t-day { flex: 0 0 52px; }
+.time-row .t-start, .time-row .t-end { padding: 0 4px; font-family: var(--font-mono); font-size: 10px; }
+.time-row input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+.time-row .time-remove {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+	font-size: 12px;
+	line-height: 1;
+	color: var(--f-tx-3);
+}
+.time-row .time-remove:hover { color: var(--f-danger); }
+
+/* course suggestions dropdown (catalog) */
+.suggest-wrap { position: relative; }
+.suggest-list {
+	position: absolute;
+	top: 26px;
+	left: 16px;
+	right: 16px;
+	z-index: 30;
+	max-height: 264px;
+	overflow-y: auto;
+	background: var(--f-ui);
+	border: 1px solid var(--f-stroke);
+	border-radius: 5px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+	padding: 3px;
+}
+.suggest-item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	width: 100%;
+	padding: 4px 6px;
+	border-radius: 4px;
+	text-align: left;
+	color: var(--f-tx);
+}
+.suggest-item:hover, .suggest-item.active { background: var(--f-ghost-hover); }
+.suggest-item .s-code { font-family: var(--font-mono); font-size: 10px; flex-shrink: 0; }
+.suggest-item .s-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--f-tx-2);
+}
+.suggest-item .s-tag {
+	flex-shrink: 0;
+	font-family: var(--font-mono);
+	font-size: 9px;
+	text-transform: uppercase;
+	color: var(--f-tx-3);
+}
 
 /* disclosure rows: "+ Custom dates", "+ Add note" */
 .disclose {

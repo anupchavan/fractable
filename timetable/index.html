@@ -29,7 +29,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
 
-	<link rel="stylesheet" href="../app.css?v=24" type="text/css">
+	<link rel="stylesheet" href="../app.css?v=25" type="text/css">
 
 	<!-- Favicon -->
 	<link rel="icon" href="../assets/favicon/fractable-icon.svg">
@@ -110,6 +110,12 @@
 							<path d="M11 14H16M8 14H8.00898M13 18H8M16 18H15.991" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
 					</button>
+				</div>
+				<div class="segmented seg-row" role="tablist" aria-label="Segment filter">
+					<button class="seg-view active" role="tab" title="Whole semester">All</button>
+					<button class="seg-view" role="tab" data-seg="1-2" title="Segments 1–2">1–2</button>
+					<button class="seg-view" role="tab" data-seg="3-4" title="Segments 3–4">3–4</button>
+					<button class="seg-view" role="tab" data-seg="5-6" title="Segments 5–6">5–6</button>
 				</div>
 			</div>
 
@@ -208,11 +214,13 @@
 			<div id="details-form" hidden>
 				<div class="prop-section">
 					<div class="prop-section-title">Course</div>
-					<div class="prop-row">
+					<div class="prop-row suggest-wrap">
 						<input class="prop-input" id="f-code" type="text" placeholder="ID1063" autocomplete="off">
+						<div class="suggest-list" hidden></div>
 					</div>
-					<div class="prop-row">
+					<div class="prop-row suggest-wrap">
 						<input class="prop-input" id="f-name" type="text" placeholder="Intro to Programming" autocomplete="off">
+						<div class="suggest-list" hidden></div>
 					</div>
 					<div class="prop-row">
 						<input class="prop-input" id="f-instructors" type="text" placeholder="Instructors" autocomplete="off">
@@ -233,6 +241,10 @@
 						<select class="prop-select" id="f-segment"></select>
 					</div>
 
+					<div class="prop-section-title times-title">Times</div>
+					<div id="times-list"></div>
+					<button class="disclose" id="add-time" type="button">+ Add custom time</button>
+					<button class="disclose" id="reset-times" type="button" hidden>↺ Reset to slot times</button>
 				</div>
 
 				<div class="divider"></div>
@@ -316,7 +328,8 @@
 		</div>
 	</dialog>
 
-	<script src="../scripts/app.js?v=20"></script>
+	<script src="../scripts/catalog.js?v=1"></script>
+	<script src="../scripts/app.js?v=21"></script>
 </body>
 
 </html>
