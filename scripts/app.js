@@ -462,8 +462,8 @@ function renderBlock(day, first, last, placements) {
 		const { left, width } = blockFraction(first, last, p.start, p.end);
 		chip.style.left = `${(left * 100).toFixed(2)}%`;
 		chip.style.width = `${(width * 100).toFixed(2)}%`;
-		chip.style.top = `calc(20px + (100% - 24px) * ${(k / partial.length).toFixed(4)})`;
-		chip.style.height = `calc((100% - 24px) / ${partial.length} - 3px)`;
+		chip.style.top = `calc(2px + (100% - 4px) * ${(k / partial.length).toFixed(4)})`;
+		chip.style.height = `calc((100% - 4px) / ${partial.length} - ${partial.length > 1 ? 2 : 0}px)`;
 		cell.append(chip);
 	});
 	return cell;
@@ -568,6 +568,12 @@ function commitTimeRows(course) {
 function renderTimes(course) {
 	const list = $("times-list");
 	list.replaceChildren();
+	// plain slot courses keep the panel quiet: just the "+ Add custom time" row
+	const editing = hasCustomTimes(course) || course.slot === "custom";
+	$("times-title").hidden = !editing;
+	list.hidden = !editing;
+	$("reset-times").hidden = !(hasCustomTimes(course) && course.slot !== "custom");
+	if (!editing) return;
 	for (const [day, start, end] of timingsOf(course)) {
 		const row = el("div", "prop-row time-row");
 		const daySel = el("select", "prop-select t-day");
@@ -589,7 +595,6 @@ function renderTimes(course) {
 		row.append(daySel, s, e, x);
 		list.append(row);
 	}
-	$("reset-times").hidden = !(hasCustomTimes(course) && course.slot !== "custom");
 }
 
 function renderDetails() {
@@ -1071,7 +1076,13 @@ function setupDetails() {
 	$("add-time").addEventListener("click", () => {
 		const c = selectedCourse();
 		if (!c) return;
-		c.customTimes = [...timingsOf(c).map(t => [...t]), ["Monday", "09:00", "09:55"]];
+		if (!hasCustomTimes(c) && c.slot !== "custom") {
+			// first click on a plain slot course: reveal its times as editable rows
+			c.customTimes = (SLOT_TIMES[c.slot] || []).map(t => [...t]);
+			if (c.customTimes.length === 0) c.customTimes = [["Monday", "09:00", "09:55"]];
+		} else {
+			c.customTimes = [...timingsOf(c).map(t => [...t]), ["Monday", "09:00", "09:55"]];
+		}
 		save(); renderAll();
 	});
 

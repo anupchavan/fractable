@@ -167,7 +167,7 @@ input, select, textarea { font: inherit; letter-spacing: inherit; color: var(--f
 }
 
 #sidebar { border-right: 1px solid var(--f-stroke); }
-#details { border-left: 1px solid var(--f-stroke); overflow-y: auto; }
+#details { width: 300px; border-left: 1px solid var(--f-stroke); overflow-y: auto; }
 
 .divider { height: 1px; flex-shrink: 0; background: var(--f-stroke); }
 
