@@ -986,6 +986,32 @@ function exportPNG(theme) {
 				ctx.font = font(13, 450);
 				ctx.fillStyle = cc.tx2;
 				ctx.fillText(clipText(ctx, c.name, bw - 24), bx + 12, y + 78);
+			} else if (entries.length === 1 && partial.length === 1) {
+				// lone custom-time chip: styled like a full block, at its true width
+				const { p, conflict } = partial[0];
+				const c = p.course;
+				const cc = T.chip(c.color);
+				const { left: fx, width: fw } = blockFraction(first, last, p.start, p.end);
+				const cx = bx + 6 + fx * (bw - 12);
+				const cw = Math.max(fw * (bw - 12), 60);
+				ctx.beginPath();
+				ctx.roundRect(cx, y + 6, cw, RH - 12, 8);
+				ctx.fillStyle = cc.bg;
+				ctx.fill();
+				ctx.strokeStyle = conflict ? T.conflict : cc.edge;
+				ctx.stroke();
+				if (fx < 0.05) {
+					// chip covers the block's corner: repaint the slot letter inside it
+					ctx.font = font(12, 400, true);
+					ctx.fillStyle = cc.tx2;
+					ctx.fillText(label.toUpperCase(), cx + 12, y + 26);
+				}
+				ctx.font = font(16, 550);
+				ctx.fillStyle = cc.tx;
+				ctx.fillText(clipText(ctx, c.code, cw - 24), cx + 12, y + 56);
+				ctx.font = font(13, 450);
+				ctx.fillStyle = cc.tx2;
+				ctx.fillText(clipText(ctx, c.name, cw - 24), cx + 12, y + 78);
 			} else if (entries.length) {
 				const rows = [...snapped.map(en => ({ en, fx: 0, fw: 1 })),
 					...partial.map(en => ({ en, ...(({ left, width }) => ({ fx: left, fw: width }))(
