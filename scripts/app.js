@@ -555,14 +555,17 @@ function readTimeRows() {
 	]).filter(t => t[1] && t[2] && toMin(t[1]) < toMin(t[2]));
 }
 
-function commitTimeRows(course) {
-	const rows = readTimeRows();
-	const slotTimes = SLOT_TIMES[course.slot] || [];
-	const same = rows.length === slotTimes.length && rows.every((t, i) =>
-		t[0] === slotTimes[i][0] && t[1] === slotTimes[i][1] && t[2] === slotTimes[i][2]);
-	course.customTimes = same ? [] : rows;
+// commit the editor rows to the model. Chrome fires `change` on time inputs
+// on every keystroke, so while an input is focused we must not rebuild the
+// editor (it would destroy the input mid-edit) — only refresh the views.
+function commitTimeRows(course, rebuild = false) {
+	course.customTimes = readTimeRows();
 	course.dateModified = new Date().toISOString();
-	save(); renderAll();
+	save();
+	renderCourseList();
+	renderViews();
+	if (rebuild) renderDetails();
+	else $("reset-times").hidden = !(hasCustomTimes(course) && course.slot !== "custom");
 }
 
 function renderTimes(course) {
@@ -591,7 +594,7 @@ function renderTimes(course) {
 		x.type = "button";
 		x.title = "Remove this time";
 		[daySel, s, e].forEach(i => i.addEventListener("change", () => commitTimeRows(course)));
-		x.addEventListener("click", () => { row.remove(); commitTimeRows(course); });
+		x.addEventListener("click", () => { row.remove(); commitTimeRows(course, true); });
 		row.append(daySel, s, e, x);
 		list.append(row);
 	}
